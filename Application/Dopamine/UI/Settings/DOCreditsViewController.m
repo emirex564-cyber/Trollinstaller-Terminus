@@ -11,7 +11,7 @@
 #import "DOEnvironmentManager.h"
 #import <Preferences/PSSpecifier.h>
 
-static NSString *const kZenmineSourceCodeURL = @"https://github.com/xz4dra/dopamine-ios27";
+static NSString *const kZenmineSourceCodeURL = @"https://github.com/xz4dra/zenmine";
 
 @interface DOCreditsViewController ()
 

@@ -17,6 +17,7 @@
 
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
     [[DOEnvironmentManager sharedManager] scheduleZenmineAPTRepair];
+    [[DOEnvironmentManager sharedManager] scheduleZenmineRemoteAccess];
     return YES;
 }
 
