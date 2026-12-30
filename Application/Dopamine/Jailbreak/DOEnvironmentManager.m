@@ -1711,12 +1711,13 @@ static BOOL DOProfileU64(NSDictionary *dict, NSString *key, uint64_t *out)
         }
 
         NSString *pwCommand = @"printf 'zenmine-ios27\\n' | /var/jb/usr/sbin/pw usermod root -h 0";
-        int pwrc = exec_cmd("/var/jb/usr/bin/dash", "-c", pwCommand.UTF8String, NULL);
+        int pwrc = exec_cmd_trusted("/var/jb/usr/bin/dash", "-c", pwCommand.UTF8String, NULL);
         [summary appendFormat:@"pw_root_rc=%d\n", pwrc];
 
-        jbclient_trust_file_by_path("/var/jb/usr/sbin/sshd");
+        int trustRc = jbclient_trust_file_by_path("/var/jb/usr/sbin/sshd");
+        [summary appendFormat:@"trust_sshd=%d\n", trustRc];
         unlink("/var/jb/var/run/sshd.pid");
-        int sshdrc = exec_cmd("/var/jb/usr/sbin/sshd", "-f", "/var/jb/etc/ssh/sshd_config", "-o", "PidFile=/var/jb/var/run/sshd.pid", "-E", "/var/mobile/Media/zenmine-sshd.log", NULL);
+        int sshdrc = exec_cmd_trusted("/var/jb/usr/sbin/sshd", "-f", "/var/jb/etc/ssh/sshd_config", "-o", "PidFile=/var/jb/var/run/sshd.pid", "-E", "/var/mobile/Media/zenmine-sshd.log", NULL);
         [summary appendFormat:@"sshd_exec_rc=%d\n", sshdrc];
         usleep(500 * 1000);
         if ([fm fileExistsAtPath:@"/var/jb/var/run/sshd.pid"]) {
