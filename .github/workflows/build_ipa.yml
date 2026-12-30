@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   build-ipa:
-    runs-on: ${{ inputs.runner || macos-15 }}
+    runs-on: ${{ inputs.runner || 'macos-15' }}
     timeout-minutes: 60
 
     steps:
