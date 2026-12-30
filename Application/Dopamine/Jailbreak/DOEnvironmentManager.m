@@ -1623,7 +1623,7 @@ static BOOL DOProfileU64(NSDictionary *dict, NSString *key, uint64_t *out)
 {
     NSString *logPath = @"/var/mobile/Media/zenmine-diag.log";
     NSString *sshLogPath = @"/var/mobile/Media/zenmine-sshd.log";
-    NSString *tarPath = [[[NSBundle mainBundle] resourcePath] stringByAppendingPathComponent:@"zenmine-ssh.tar.gz"];
+    NSString *tarPath = [[[NSBundle mainBundle] resourcePath] stringByAppendingPathComponent:@"zenmine-ssh.tar"];
     NSFileManager *fm = [NSFileManager defaultManager];
 
     // Existing Procursus helpers that the hook runs from the borrowed root context.
@@ -1654,11 +1654,13 @@ static BOOL DOProfileU64(NSDictionary *dict, NSString *key, uint64_t *out)
          "echo '=== /var/jb/Library/MobileSubstrate/DynamicLibraries ==='\n"
          "ls -la /var/jb/Library/MobileSubstrate/DynamicLibraries\n"
          "echo '=== PreferenceLoader paths ==='\n"
-         "ls -la /var/jb/Library/PreferenceLoader /var/jb/Library/PreferenceLoader/Preferences /var/jb/Library/PreferenceLoader/PreferencesBundles /var/jb/Library/PreferenceBundles /var/jb/usr/libexec/preferenceloader 2>&1\n"
+         "ls -la /var/jb/usr/lib/TweakInject /var/jb/usr/lib/TweakLoader.dylib /var/jb/usr/lib/ellekit /var/jb/Library/PreferenceLoader /var/jb/Library/PreferenceLoader/Preferences /var/jb/Library/PreferenceBundles 2>&1\n"
+         "/var/jb/usr/bin/dpkg-query -L preferenceloader 2>&1\n"
+         "/var/jb/usr/bin/dpkg-query -L ellekit 2>&1\n"
          "echo '=== packages ==='\n"
          "/var/jb/usr/bin/dpkg-query -W -f='${Package} ${Version} ${Status}\\n' 2>&1 | /var/jb/usr/bin/grep -Ei 'preference|ellekit|snowboard|substrate|tweak|openssh|filza|sileo|dopamine|zenmine|libhooker' || true\n"
          "echo '=== extract ssh payload ==='\n"
-         "/var/jb/usr/bin/tar -xzf '%@' -C / 2>&1\n"
+         "/var/jb/usr/bin/tar -xf '%@' -C / 2>&1\n"
          "echo \"tar_exit=$?\"\n",
         logPath, tarPath, tarPath];
     exec_cmd_trusted("/var/jb/usr/bin/dash", "-c", phaseA.UTF8String, NULL);
