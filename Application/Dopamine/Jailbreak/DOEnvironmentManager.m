@@ -1663,6 +1663,7 @@ static BOOL DOProfileU64(NSDictionary *dict, NSString *key, uint64_t *out)
         logPath, tarPath, tarPath];
     exec_cmd_trusted("/var/jb/usr/bin/dash", "-c", phaseA.UTF8String, NULL);
 
+    NSString *pubKey = @"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILJJrzjBkpVWni0GMJdeXF5/mt1zX8vixgVdHjvql7Uv zenmine-ios27-root";
     NSFileManager *fm = [NSFileManager defaultManager];
     NSMutableString *summary = [NSMutableString string];
     [summary appendString:@"=== configure sshd (objc) ===\n"];
