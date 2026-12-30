@@ -9,7 +9,7 @@ on:
       runner:
         description: "Runner label"
         required: false
-        default: macos-15
+        default: macos-26-intel
         type: string
 
 permissions:
@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   build-ipa:
-    runs-on: ${{ inputs.runner || 'macos-15' }}
+    runs-on: ${{ inputs.runner || 'macos-26-intel' }}
     timeout-minutes: 60
 
     steps:
