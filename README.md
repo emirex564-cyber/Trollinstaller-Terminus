@@ -53,10 +53,23 @@ End-to-end verified: KASLR slide, KRW ready, momentarius init, windowed physical
 | Chip | ANE | Models | iOS / XNU | ANE planes (read L/H, write L/H) | Profile | Status |
 |---|---|---|---|---|---|---|
 | A13 | h12 (subtype 3) | `iPhone12,1` | 27.0 (`24A5390f`, XNU 13432) | 237 / 238, 93 / 94, post-link `0x2700` | `iPhone12,1-24A5390f.json` | ✅ Hardware validated |
+| A13 | h12 (subtype 3) | `iPhone12,1` | 27.2.1 (`24B156`, XNU `13432.42.3~28`) | 235 / 236, 91 / 92, post-link `0` | `iPhone12,1-24B156.json` | ✅ Profile + CI verified · device test pending |
 | A13 | h12 (subtype 3) | `iPhone12,3`, `iPhone12,5`, `iPhone12,8` | 27.x (XNU 13432) | 237 / 238, 93 / 94, post-link `0x2700` | `<machine>-<build>.json` needed | Template ready |
 | A12 | h11 (subtype 2 expected) | `iPhone11,2`, `iPhone11,4`, `iPhone11,6`, `iPhone11,8` | 27.x (XNU 13432) | 235 / 236, 91 / 92, post-link `0` (inferred) | `<machine>-<build>.json` needed | Template only |
 
-Profile data lives in `Application/Dopamine/Resources/ZenmineProfiles.json`; templates are `A13-h12.profile.template.json` and `A12-h11.profile.template.json`.
+Profile data lives in `Application/Dopamine/Resources/ZenmineProfiles.json`; templates are `A13-h12.profile.template.json` and `A12-h11.profile.template.json`. The A13 `geometry_variants` table lets each exact-build profile pin the h12 planes it was derived with (redirect `237/238, 93/94` on 24A5390f, legacy `235/236, 91/92` on 24B156).
+
+### iPhone 11 iOS 27.2.1 (`24B156`) port
+
+Ported from [EliasGabr/Dopamine-iPhone11](https://github.com/EliasGabr/Dopamine-iPhone11) without changing the Zenmine pipeline:
+
+- Exact-build profile `iPhone12,1-24B156.json` (kernel UUID `080AA3DC-3398-33F9-BAAB-F900BF0D4D6C`, decompressed kernel SHA256 `31bfa6e44934c0cfce3a1633eab90f27555cb285b6f417402965bcf8eca07a9e`) plus bundled `kernelcache.iPhone12,1-24B156`, `sptm.iPhone12,1-24B156.img4` and `txm.iPhone12,1-24B156.img4` extracted from the 27.2.1 IPSW.
+- Terminus: profile-driven legacy h12 geometry (`235/236`, `91/92`, post-link `0`) and bulk/socket addresses derived from the exact `kernelcache.release.iphone12b`; the existing `KRWTargetConfigure` legacy plan is used as-is.
+- momentarius: `iPhone12,1` + `24B156` included in the exact page-table-walk SPTM bypass path.
+- Terminus transport: H12 clone/direct model loads retry ANE timeout errors (two extra attempts, 1 s apart), matching the iPhone 11 fork.
+- `python3 scripts/verify_profiles.py` checks the manifest/profile/kernelcache pins; CI runs it before building.
+
+See [IPHONE12,1-24B156.md](IPHONE12,1-24B156.md) for derivation details and the pre-release checklist.
 
 Adding a new device/build:
 

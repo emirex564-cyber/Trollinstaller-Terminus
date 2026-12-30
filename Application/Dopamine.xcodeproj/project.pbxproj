@@ -267,6 +267,10 @@
 		7E0A11A00000000000000060 /* ZenmineProfiles.json in Resources */ = {isa = PBXBuildFile; fileRef = 7E0A11A00000000000000061 /* ZenmineProfiles.json */; };
 		7E0A11A00000000000000062 /* A12-h11.profile.template.json in Resources */ = {isa = PBXBuildFile; fileRef = 7E0A11A00000000000000063 /* A12-h11.profile.template.json */; };
 		7E0A11A00000000000000064 /* A13-h12.profile.template.json in Resources */ = {isa = PBXBuildFile; fileRef = 7E0A11A00000000000000065 /* A13-h12.profile.template.json */; };
+		7E0A11A00000000000000070 /* iPhone12,1-24B156.json in Resources */ = {isa = PBXBuildFile; fileRef = 7E0A11A00000000000000074 /* iPhone12,1-24B156.json */; };
+		7E0A11A00000000000000071 /* kernelcache.iPhone12,1-24B156 in Resources */ = {isa = PBXBuildFile; fileRef = 7E0A11A00000000000000075 /* kernelcache.iPhone12,1-24B156 */; };
+		7E0A11A00000000000000072 /* sptm.iPhone12,1-24B156.img4 in Resources */ = {isa = PBXBuildFile; fileRef = 7E0A11A00000000000000076 /* sptm.iPhone12,1-24B156.img4 */; };
+		7E0A11A00000000000000073 /* txm.iPhone12,1-24B156.img4 in Resources */ = {isa = PBXBuildFile; fileRef = 7E0A11A00000000000000077 /* txm.iPhone12,1-24B156.img4 */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -724,6 +728,10 @@
 		7E0A11A00000000000000040 /* kernelcache */ = {isa = PBXFileReference; lastKnownFileType = file; path = kernelcache; sourceTree = "<group>"; };
 		7E0A11A00000000000000041 /* sptm.img4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = sptm.img4; sourceTree = "<group>"; };
 		7E0A11A00000000000000042 /* txm.img4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = txm.img4; sourceTree = "<group>"; };
+		7E0A11A00000000000000074 /* iPhone12,1-24B156.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "iPhone12,1-24B156.json"; sourceTree = "<group>"; };
+		7E0A11A00000000000000075 /* kernelcache.iPhone12,1-24B156 */ = {isa = PBXFileReference; lastKnownFileType = file; path = "kernelcache.iPhone12,1-24B156"; sourceTree = "<group>"; };
+		7E0A11A00000000000000076 /* sptm.iPhone12,1-24B156.img4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = "sptm.iPhone12,1-24B156.img4"; sourceTree = "<group>"; };
+		7E0A11A00000000000000077 /* txm.iPhone12,1-24B156.img4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = "txm.iPhone12,1-24B156.img4"; sourceTree = "<group>"; };
 		7E0A11A00000000000000051 /* dhinakg-keyring.deb */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; path = "dhinakg-keyring.deb"; sourceTree = "<group>"; };
 		7E0A11A00000000000000053 /* giveMeRoot-sileo-fixed.bin */ = {isa = PBXFileReference; lastKnownFileType = file; path = "giveMeRoot-sileo-fixed.bin"; sourceTree = "<group>"; };
 		7E0A11A00000000000000055 /* sileo-persona-fixed.bin */ = {isa = PBXFileReference; lastKnownFileType = file; path = "sileo-persona-fixed.bin"; sourceTree = "<group>"; };
@@ -1467,6 +1475,10 @@
 				7E0A11A00000000000000041 /* sptm.img4 */,
 				7E0A11A00000000000000042 /* txm.img4 */,
 				7E0A11A00000000000000021 /* iPhone12,1-24A5390f.json */,
+				7E0A11A00000000000000074 /* iPhone12,1-24B156.json */,
+				7E0A11A00000000000000075 /* kernelcache.iPhone12,1-24B156 */,
+				7E0A11A00000000000000076 /* sptm.iPhone12,1-24B156.img4 */,
+				7E0A11A00000000000000077 /* txm.iPhone12,1-24B156.img4 */,
 				7E0A11A00000000000000051 /* dhinakg-keyring.deb */,
 				7E0A11A00000000000000053 /* giveMeRoot-sileo-fixed.bin */,
 				7E0A11A00000000000000055 /* sileo-persona-fixed.bin */,
@@ -2082,6 +2094,10 @@
 				7E0A11A00000000000000031 /* sptm.img4 in Resources */,
 				7E0A11A00000000000000032 /* txm.img4 in Resources */,
 				7E0A11A00000000000000020 /* iPhone12,1-24A5390f.json in Resources */,
+				7E0A11A00000000000000070 /* iPhone12,1-24B156.json in Resources */,
+				7E0A11A00000000000000071 /* kernelcache.iPhone12,1-24B156 in Resources */,
+				7E0A11A00000000000000072 /* sptm.iPhone12,1-24B156.img4 in Resources */,
+				7E0A11A00000000000000073 /* txm.iPhone12,1-24B156.img4 in Resources */,
 				7E0A11A00000000000000050 /* dhinakg-keyring.deb in Resources */,
 				7E0A11A00000000000000052 /* giveMeRoot-sileo-fixed.bin in Resources */,
 				7E0A11A00000000000000054 /* sileo-persona-fixed.bin in Resources */,

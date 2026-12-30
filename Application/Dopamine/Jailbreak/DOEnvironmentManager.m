@@ -1213,13 +1213,35 @@ static BOOL DOProfileU64(NSDictionary *dict, NSString *key, uint64_t *out)
     }
     NSString *geomKeys[] = {@"read_post_object_link_offset", @"read_sink_low_plane",
         @"read_sink_high_plane", @"write_low_plane", @"write_high_plane"};
-    for (size_t i = 0; i < sizeof(geomKeys)/sizeof(geomKeys[0]); i++) {
-        uint64_t chipVal = 0, profVal = 0;
-        if (!DOProfileU64(chip, geomKeys[i], &chipVal)) continue;
-        if (!DOProfileU64(extra, geomKeys[i], &profVal) || profVal != chipVal) {
-            gDOProfileError = [NSString stringWithFormat:
-                @"profile/chip geometry mismatch for %@", geomKeys[i]];
+    NSArray *geomVariants = [chip[@"geometry_variants"] isKindOfClass:NSArray.class]
+        ? chip[@"geometry_variants"] : nil;
+    if (geomVariants.count > 0) {
+        BOOL matched = NO;
+        for (id variantObj in geomVariants) {
+            if (![variantObj isKindOfClass:NSDictionary.class]) continue;
+            NSDictionary *variant = variantObj;
+            BOOL ok = YES;
+            for (size_t i = 0; i < sizeof(geomKeys)/sizeof(geomKeys[0]); i++) {
+                uint64_t expected = 0, profVal = 0;
+                if (!DOProfileU64(variant, geomKeys[i], &expected) ||
+                    !DOProfileU64(extra, geomKeys[i], &profVal) ||
+                    profVal != expected) { ok = NO; break; }
+            }
+            if (ok) { matched = YES; break; }
+        }
+        if (!matched) {
+            gDOProfileError = @"profile geometry matches no chip geometry_variants entry";
             return nil;
+        }
+    } else {
+        for (size_t i = 0; i < sizeof(geomKeys)/sizeof(geomKeys[0]); i++) {
+            uint64_t chipVal = 0, profVal = 0;
+            if (!DOProfileU64(chip, geomKeys[i], &chipVal)) continue;
+            if (!DOProfileU64(extra, geomKeys[i], &profVal) || profVal != chipVal) {
+                gDOProfileError = [NSString stringWithFormat:
+                    @"profile/chip geometry mismatch for %@", geomKeys[i]];
+                return nil;
+            }
         }
     }
     return profile;

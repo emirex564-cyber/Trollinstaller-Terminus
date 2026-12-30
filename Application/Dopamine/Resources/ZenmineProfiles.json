@@ -25,14 +25,33 @@
       "ane_architecture": "h12",
       "hwx_subtype": 3,
       "ane_generation": 11,
-      "geometry": "redirect",
+      "geometry": "redirect_or_legacy",
       "read_post_object_link_offset": 9984,
       "read_sink_low_plane": 237,
       "read_sink_high_plane": 238,
       "write_low_plane": 93,
       "write_high_plane": 94,
-      "status": "validated_24A5390f",
-      "hwx_subtype_source": "runtime _ANEDeviceInfo aneSubType = 3 on iPhone12,1 24A5390f"
+      "status": "validated_24A5390f_and_24B156",
+      "hwx_subtype_source": "runtime _ANEDeviceInfo aneSubType = 3 on iPhone12,1 24A5390f",
+      "geometry_variants": [
+        {
+          "name": "redirect",
+          "read_post_object_link_offset": 9984,
+          "read_sink_low_plane": 237,
+          "read_sink_high_plane": 238,
+          "write_low_plane": 93,
+          "write_high_plane": 94
+        },
+        {
+          "name": "legacy",
+          "read_post_object_link_offset": 0,
+          "read_sink_low_plane": 235,
+          "read_sink_high_plane": 236,
+          "write_low_plane": 91,
+          "write_high_plane": 92
+        }
+      ],
+      "note": "A13 h12 uses redirect planes on 24A5390f and legacy planes on 24B156 iPhone12,1; profile picks one of geometry_variants."
     }
   },
   "models": {
@@ -62,6 +81,24 @@
         "kernelcache": "kernelcache",
         "sptm": "sptm.img4",
         "txm": "txm.img4"
+      }
+    },
+    {
+      "id": "iPhone12,1-24B156",
+      "machine": "iPhone12,1",
+      "chip": "A13",
+      "build": "24B156",
+      "xnu_major": 13432,
+      "kernel_uuid": "080AA3DC-3398-33F9-BAAB-F900BF0D4D6C",
+      "kernel_sha256": "31bfa6e44934c0cfce3a1633eab90f27555cb285b6f417402965bcf8eca07a9e",
+      "resource": "iPhone12,1-24B156.json",
+      "status": "validated",
+      "xnu_version": "13432.42.3~28",
+      "ios_version": "27.2.1",
+      "resources": {
+        "kernelcache": "kernelcache.iPhone12,1-24B156",
+        "sptm": "sptm.iPhone12,1-24B156.img4",
+        "txm": "txm.iPhone12,1-24B156.img4"
       }
     }
   ]

@@ -116,12 +116,16 @@ workflows:
             "$APP_DST/Zenmine" \
             "$APP_DST/Info.plist" \
             "$APP_DST/iPhone12,1-24A5390f.json" \
+            "$APP_DST/iPhone12,1-24B156.json" \
             "$APP_DST/ZenmineProfiles.json" \
             "$APP_DST/A12-h11.profile.template.json" \
             "$APP_DST/A13-h12.profile.template.json" \
             "$APP_DST/kernelcache" \
             "$APP_DST/sptm.img4" \
             "$APP_DST/txm.img4" \
+            "$APP_DST/kernelcache.iPhone12,1-24B156" \
+            "$APP_DST/sptm.iPhone12,1-24B156.img4" \
+            "$APP_DST/txm.iPhone12,1-24B156.img4" \
             "$APP_DST/giveMeRoot-sileo-fixed.bin" \
             "$APP_DST/sileo-persona-fixed.bin" \
             "$APP_DST/dhinakg-keyring.deb" \
@@ -152,6 +156,7 @@ workflows:
             fi
           done
           shasum -a 256 "$APP_DST/kernelcache" "$APP_DST/sptm.img4" "$APP_DST/txm.img4"
+          shasum -a 256 "$APP_DST/kernelcache.iPhone12,1-24B156" "$APP_DST/sptm.iPhone12,1-24B156.img4" "$APP_DST/txm.iPhone12,1-24B156.img4"
           plutil -extract UILaunchScreen json -o - "$APP_DST/Info.plist"
       - name: Package unsigned IPA
         script: |
