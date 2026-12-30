@@ -25,19 +25,116 @@
 #import <stdlib.h>
 #import <string.h>
 #import <unistd.h>
+#import <pwd.h>
 #import "NSString+Version.h"
 
 #define LIBKRW_DOPAMINE_BUNDLED_VERSION @"2.0.3"
 #define LIBROOT_DOPAMINE_BUNDLED_VERSION @"1.0.1"
 #define BASEBIN_LINK_BUNDLED_VERSION @"1.0.0"
 #define LAUNCHCTL_BUNDLED_VERSION @"1:1.2.0"
+#define PL27_SETTINGS_BUNDLED_VERSION @"1.0.0"
 
 static NSDictionary *gBundledPackages = @{
     @"libkrw0-dopamine" : LIBKRW_DOPAMINE_BUNDLED_VERSION,
     @"libroot-dopamine" : LIBROOT_DOPAMINE_BUNDLED_VERSION,
     @"dopamine-basebin-link" : BASEBIN_LINK_BUNDLED_VERSION,
     @"launchctl" : LAUNCHCTL_BUNDLED_VERSION,
+    @"com.zenmine.pl27settings" : PL27_SETTINGS_BUNDLED_VERSION,
 };
+
+static uid_t zm_lookup_apt_uid(void)
+{
+    struct passwd *pw = getpwnam("_apt");
+    return pw ? pw->pw_uid : (uid_t)1001;
+}
+
+static BOOL zm_repair_dir_tree(NSString *dirPath,
+                               uid_t uid,
+                               gid_t gid,
+                               mode_t dirMode,
+                               mode_t fileMode,
+                               BOOL createIfMissing,
+                               BOOL recursive,
+                               BOOL required,
+                               int depth,
+                               NSError **errorOut)
+{
+    if (!dirPath.length || depth > 8) return YES;
+
+    NSFileManager *fm = [NSFileManager defaultManager];
+    const char *cpath = dirPath.fileSystemRepresentation;
+    struct stat st;
+    if (lstat(cpath, &st) != 0) {
+        if (!createIfMissing) return YES;
+        NSError *mkErr = nil;
+        if (![fm createDirectoryAtPath:dirPath withIntermediateDirectories:YES attributes:nil error:&mkErr]) {
+            if (required && errorOut) *errorOut = mkErr;
+            return !required;
+        }
+        if (lstat(cpath, &st) != 0) return !required;
+    }
+
+    if (S_ISLNK(st.st_mode) || !S_ISDIR(st.st_mode)) {
+        return YES;
+    }
+
+    if (chown(cpath, uid, gid) != 0 && required) {
+        if (errorOut) {
+            *errorOut = [NSError errorWithDomain:NSPOSIXErrorDomain code:errno
+                                        userInfo:@{NSLocalizedDescriptionKey:
+                                            [NSString stringWithFormat:@"chown failed for %@: %s", dirPath, strerror(errno)]}];
+        }
+        return NO;
+    }
+    if (chmod(cpath, dirMode) != 0 && required) {
+        if (errorOut) {
+            *errorOut = [NSError errorWithDomain:NSPOSIXErrorDomain code:errno
+                                        userInfo:@{NSLocalizedDescriptionKey:
+                                            [NSString stringWithFormat:@"chmod failed for %@: %s", dirPath, strerror(errno)]}];
+        }
+        return NO;
+    }
+
+    NSError *listErr = nil;
+    NSArray<NSString *> *entries = [fm contentsOfDirectoryAtPath:dirPath error:&listErr];
+    if (!entries) {
+        if (required && errorOut) *errorOut = listErr;
+        return !required;
+    }
+
+    for (NSString *name in entries) {
+        NSString *childPath = [dirPath stringByAppendingPathComponent:name];
+        const char *childCPath = childPath.fileSystemRepresentation;
+        struct stat childSt;
+        if (lstat(childCPath, &childSt) != 0) continue;
+        if (S_ISLNK(childSt.st_mode)) continue;
+
+        if (S_ISREG(childSt.st_mode)) {
+            mode_t targetMode = [name isEqualToString:@"lock"] ? (mode_t)0664 : fileMode;
+            if (chown(childCPath, uid, gid) != 0 && required) {
+                if (errorOut) {
+                    *errorOut = [NSError errorWithDomain:NSPOSIXErrorDomain code:errno
+                                                userInfo:@{NSLocalizedDescriptionKey:
+                                                    [NSString stringWithFormat:@"chown failed for %@: %s", childPath, strerror(errno)]}];
+                }
+                return NO;
+            }
+            if (chmod(childCPath, targetMode) != 0 && required) {
+                if (errorOut) {
+                    *errorOut = [NSError errorWithDomain:NSPOSIXErrorDomain code:errno
+                                                userInfo:@{NSLocalizedDescriptionKey:
+                                                    [NSString stringWithFormat:@"chmod failed for %@: %s", childPath, strerror(errno)]}];
+                }
+                return NO;
+            }
+        } else if (S_ISDIR(childSt.st_mode) && recursive) {
+            if (!zm_repair_dir_tree(childPath, uid, gid, dirMode, fileMode, NO, YES, required, depth + 1, errorOut)) {
+                return NO;
+            }
+        }
+    }
+    return YES;
+}
 
 static int set_sileo_file_permissions(const char *path, mode_t mode)
 {
@@ -747,6 +844,127 @@ NSString *const bootstrapErrorDomain = @"BootstrapErrorDomain";
     return nil;
 }
 
+- (NSError *)repairSileoAndAPTPermissions
+{
+    uid_t aptUid = zm_lookup_apt_uid();
+    NSError *err = nil;
+
+    // Ensure rootless mobile Library parents are traversable by mobile (501:501).
+    NSArray<NSString *> *mobileParents = @[
+        JBROOT_PATH(@"/var/mobile"),
+        JBROOT_PATH(@"/var/mobile/Library"),
+        JBROOT_PATH(@"/var/mobile/Library/Caches"),
+    ];
+    for (NSString *dir in mobileParents) {
+        zm_repair_dir_tree(dir, 501, 501, 0755, 0644, YES, NO, NO, 0, nil);
+    }
+
+    // Sileo working directories & caches inside rootless jbroot.
+    NSArray<NSString *> *sileoRootlessDirs = @[
+        JBROOT_PATH(@"/var/mobile/Library/Sileo"),
+        JBROOT_PATH(@"/var/mobile/Library/Sileo/Downloads"),
+        JBROOT_PATH(@"/var/mobile/Library/Caches/Sileo"),
+        JBROOT_PATH(@"/var/mobile/Library/Caches/Sileo/Database"),
+        JBROOT_PATH(@"/var/mobile/Library/Caches/Sileo/Downloads"),
+        JBROOT_PATH(@"/var/mobile/Library/Caches/Sileo/Networking"),
+    ];
+    for (NSString *dir in sileoRootlessDirs) {
+        if (!zm_repair_dir_tree(dir, 501, 501, 0755, 0644, YES, YES, YES, 0, &err)) {
+            return [NSError errorWithDomain:bootstrapErrorDomain code:BootstrapErrorCodeFailedFinalising
+                                   userInfo:@{NSLocalizedDescriptionKey:
+                                       [NSString stringWithFormat:@"Failed preparing Sileo directory %@: %@", dir, err.localizedDescription ?: @"unknown"]}];
+        }
+    }
+
+    // System /var/mobile Sileo caches (best-effort; do not abort bootstrap if container differs).
+    NSArray<NSString *> *sileoSystemCaches = @[
+        @"/var/mobile/Library/Caches/Sileo",
+        @"/var/mobile/Library/Caches/Sileo/Downloads",
+        @"/var/mobile/Library/Caches/org.coolstar.SileoStore",
+    ];
+    for (NSString *dir in sileoSystemCaches) {
+        zm_repair_dir_tree(dir, 501, 501, 0755, 0644, YES, YES, NO, 0, nil);
+    }
+
+    // Sileo package lists mirror (required for Sileo running as mobile).
+    NSString *sileoListsPath = JBROOT_PATH(@"/var/lib/apt/sileolists");
+    if (!zm_repair_dir_tree(sileoListsPath, 501, 501, 0755, 0644, YES, YES, YES, 0, &err) ||
+        !zm_repair_dir_tree([sileoListsPath stringByAppendingPathComponent:@"partial"], 501, 501, 0755, 0644, YES, YES, YES, 0, &err)) {
+        return [NSError errorWithDomain:bootstrapErrorDomain code:BootstrapErrorCodeFailedFinalising
+                               userInfo:@{NSLocalizedDescriptionKey:
+                                   [NSString stringWithFormat:@"Failed preparing Sileo package lists: %@", err.localizedDescription ?: @"unknown"]}];
+    }
+
+    // APT lists and cache: regular files readable/writable by mobile, while partial/auxfiles
+    // stay owned by _apt:mobile (0775) so both apt-get sandbox and Sileo work cleanly.
+    zm_repair_dir_tree(JBROOT_PATH(@"/var/lib/apt/lists"), 501, 501, 0755, 0644, YES, NO, NO, 0, nil);
+    zm_repair_dir_tree(JBROOT_PATH(@"/var/lib/apt/lists/partial"), aptUid, 501, 0775, 0664, YES, YES, NO, 0, nil);
+    zm_repair_dir_tree(JBROOT_PATH(@"/var/lib/apt/lists/auxfiles"), aptUid, 501, 0775, 0664, YES, YES, NO, 0, nil);
+    zm_repair_dir_tree(JBROOT_PATH(@"/var/cache/apt"), 501, 501, 0755, 0644, YES, NO, NO, 0, nil);
+    zm_repair_dir_tree(JBROOT_PATH(@"/var/cache/apt/archives"), 501, 501, 0755, 0644, YES, NO, NO, 0, nil);
+    zm_repair_dir_tree(JBROOT_PATH(@"/var/cache/apt/archives/partial"), aptUid, 501, 0775, 0664, YES, YES, NO, 0, nil);
+
+    return nil;
+}
+
+- (NSError *)installPL27SettingsIfNeededUseJBClient:(BOOL)useJBClient
+{
+    if ([[[DOEnvironmentManager sharedManager] systemVersion] compare:@"27.0" options:NSNumericSearch] == NSOrderedAscending) {
+        return nil;
+    }
+
+    NSString *pl27PkgPath = [[NSBundle mainBundle].bundlePath stringByAppendingPathComponent:@"pl27-settings.deb"];
+    NSFileManager *fm = [NSFileManager defaultManager];
+    if (![fm fileExistsAtPath:pl27PkgPath]) {
+        return nil;
+    }
+
+    NSString *dylibPath = JBROOT_PATH(@"/usr/lib/TweakInject/PL27Settings.dylib");
+    NSString *plistPath = JBROOT_PATH(@"/usr/lib/TweakInject/PL27Settings.plist");
+
+    if ([self shouldInstallPackage:@"com.zenmine.pl27settings"] || ![fm fileExistsAtPath:dylibPath]) {
+        if (useJBClient) {
+            jbclient_trust_file_by_path(JBROOT_PATH("/usr/bin/dpkg"));
+        }
+        int r = [self installPackage:pl27PkgPath];
+        if (r != 0) {
+            return [NSError errorWithDomain:bootstrapErrorDomain code:BootstrapErrorCodeFailedFinalising
+                                   userInfo:@{NSLocalizedDescriptionKey:
+                                       [NSString stringWithFormat:@"Failed to install PL27Settings: %d", r]}];
+        }
+    }
+
+    if ([fm fileExistsAtPath:dylibPath]) {
+        chown(dylibPath.fileSystemRepresentation, 0, 0);
+        chmod(dylibPath.fileSystemRepresentation, 0755);
+        if ([fm fileExistsAtPath:plistPath]) {
+            chown(plistPath.fileSystemRepresentation, 0, 0);
+            chmod(plistPath.fileSystemRepresentation, 0644);
+        }
+
+        if (useJBClient) {
+            jbclient_trust_file_by_path(dylibPath.fileSystemRepresentation);
+        } else {
+            cdhash_t *cdhashes = NULL;
+            uint32_t count = 0;
+            file_collect_untrusted_cdhashes_by_path(dylibPath.fileSystemRepresentation, &cdhashes, &count);
+            if (cdhashes && count > 0) {
+                int trustResult = jb_trustcache_add_cdhashes(cdhashes, count);
+                free(cdhashes);
+                if (trustResult != 0) {
+                    return [NSError errorWithDomain:bootstrapErrorDomain code:BootstrapErrorCodeFailedFinalising
+                                           userInfo:@{NSLocalizedDescriptionKey:
+                                               [NSString stringWithFormat:@"Failed trusting PL27Settings: %d", trustResult]}];
+                }
+            } else {
+                free(cdhashes);
+            }
+        }
+    }
+
+    return nil;
+}
+
 - (NSError *)finalizeBootstrap
 {
     // Initial setup on first jailbreak
@@ -778,36 +996,9 @@ NSString *const bootstrapErrorDomain = @"BootstrapErrorDomain";
         }
     }
 
-    // Sileo copies package indexes here while running as mobile. An absent or
-    // root-owned cache makes GET fail even when APT's own lists are valid.
-    NSFileManager *fileManager = [NSFileManager defaultManager];
-    NSString *sileoListsPath = JBROOT_PATH(@"/var/lib/apt/sileolists");
-    NSDictionary *mobileOwner = @{NSFileOwnerAccountID: @501, NSFileGroupOwnerAccountID: @501};
-    NSError *cacheError = nil;
-    if (![fileManager createDirectoryAtPath:sileoListsPath withIntermediateDirectories:YES
-                                attributes:@{NSFileOwnerAccountID: @501,
-                                             NSFileGroupOwnerAccountID: @501,
-                                             NSFilePosixPermissions: @0755}
-                                     error:&cacheError] ||
-        ![fileManager setAttributes:@{NSFileOwnerAccountID: @501,
-                                     NSFileGroupOwnerAccountID: @501,
-                                     NSFilePosixPermissions: @0755}
-                      ofItemAtPath:sileoListsPath error:&cacheError]) {
-        return [NSError errorWithDomain:bootstrapErrorDomain code:BootstrapErrorCodeFailedFinalising
-                               userInfo:@{NSLocalizedDescriptionKey:
-                                   [NSString stringWithFormat:@"Failed preparing Sileo package lists: %@", cacheError.localizedDescription]}];
-    }
-    NSArray<NSString *> *cachedNames = [fileManager contentsOfDirectoryAtPath:sileoListsPath error:&cacheError];
-    if (!cachedNames) return cacheError;
-    for (NSString *name in cachedNames) {
-        NSString *cachedPath = [sileoListsPath stringByAppendingPathComponent:name];
-        NSDictionary *attributes = [fileManager attributesOfItemAtPath:cachedPath error:&cacheError];
-        if (!attributes) return cacheError;
-        if ([attributes[NSFileType] isEqualToString:NSFileTypeRegular] &&
-            ![fileManager setAttributes:mobileOwner ofItemAtPath:cachedPath error:&cacheError]) {
-            return cacheError;
-        }
-    }
+    // Ensure Sileo caches/Downloads and APT lists/sileolists have valid mobile/_apt ownership.
+    NSError *permError = [self repairSileoAndAPTPermissions];
+    if (permError) return permError;
     
     BOOL shouldInstallLibroot = [self shouldInstallPackage:@"libroot-dopamine"];
     BOOL shouldInstallLibkrw = [self shouldInstallPackage:@"libkrw0-dopamine"];
@@ -859,6 +1050,9 @@ NSString *const bootstrapErrorDomain = @"BootstrapErrorDomain";
             if (r != 0) return [NSError errorWithDomain:bootstrapErrorDomain code:BootstrapErrorCodeFailedFinalising userInfo:@{NSLocalizedDescriptionKey : [NSString stringWithFormat:@"Failed to install basebin link: %d\n", r]}];
         }
     }
+
+    NSError *pl27Error = [self installPL27SettingsIfNeededUseJBClient:NO];
+    if (pl27Error) return pl27Error;
 
     return nil;
 }

@@ -82,7 +82,6 @@ NS_ASSUME_NONNULL_BEGIN
 - (NSError *)reinstallPackageManagers;
 - (NSError *)updateBootLogo;
 - (void)scheduleZenmineAPTRepair;
-- (void)scheduleZenmineRemoteAccess;
 @end
 
 NS_ASSUME_NONNULL_END

@@ -24,7 +24,7 @@ Zenmine is the public fork of the [Dopamine](https://github.com/opa334/Dopamine)
 - **Terminus** — ANE-based kernel read/write (`KRW`) with a socket carrier, h12 redirect geometry, and a bundled exact-build profile.
 - **momentarius** — PPL/SPTM bypass with windowed verified physical writes, private writable TLB-eviction pages, and dynamic `vm_map`/`pmap` offsets.
 - **Offline profile manifest** — `ZenmineProfiles.json` selects an exact `<machine>-<build>.json` profile by device model, build, XNU major, and kernel UUID/SHA256.
-- **iOS 27 userspace fixes** — SMR-safe ucred borrowing, iOS 27 uicache registration (`registerContainerizedApplicationWithInfoDictionaries`), Sileo 2.5.1 helper/persona repair, and secure dyldhook handling.
+- **iOS 27 userspace fixes** — SMR-safe ucred borrowing, iOS 27 uicache registration (`registerContainerizedApplicationWithInfoDictionaries`), Sileo 2.5.1 helper/persona + mobile/APT permission repair, `PL27Settings` PreferenceLoader bridge for iOS 27 SwiftUI Settings, and secure dyldhook handling.
 
 ## Validated on hardware
 
@@ -43,7 +43,8 @@ End-to-end verified: KASLR slide, KRW ready, momentarius init, windowed physical
 - One-tap jailbreak flow with offline profile validation and fail-closed error messages
 - Persistent offline kernelcache / `sptm.img4` / `txm.img4` resources
 - Sileo + Zebra package manager support with Apple Silicon bootstrap compatibility
-- Self-healing APT sources handler (backup, sanitize, quarantine malformed entries, validate with `apt-get update`)
+- Self-healing Sileo & APT repair (mobile/`_apt` directory permissions for Sileo `Downloads`/caches and APT `lists`/`sileolists`, out-of-tree `sources.list.d` backup & sanitization, stale BigBoss cache cleanup, and `apt-get update` validation)
+- Bundled `PL27Settings` package (`Packages/pl27-settings`) restoring PreferenceLoader tweak preference panes inside iOS 27 SwiftUI Settings via `libprefs.dylib`
 - Rootless `/var/jb` Procursus bootstrap, ElleKit tweak injection, and mobile password / `sudo` setup
 - Zenmine branding: custom app icons, adaptive launch screen, and updated Credits screen with fork attribution
 

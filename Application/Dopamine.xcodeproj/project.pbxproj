@@ -263,7 +263,7 @@
 		7E0A11A00000000000000050 /* dhinakg-keyring.deb in Resources */ = {isa = PBXBuildFile; fileRef = 7E0A11A00000000000000051 /* dhinakg-keyring.deb */; };
 		7E0A11A00000000000000052 /* giveMeRoot-sileo-fixed.bin in Resources */ = {isa = PBXBuildFile; fileRef = 7E0A11A00000000000000053 /* giveMeRoot-sileo-fixed.bin */; };
 		7E0A11A00000000000000054 /* sileo-persona-fixed.bin in Resources */ = {isa = PBXBuildFile; fileRef = 7E0A11A00000000000000055 /* sileo-persona-fixed.bin */; };
-		7E0A11A00000000000000066 /* zenmine-ssh.tar in Resources */ = {isa = PBXBuildFile; fileRef = 7E0A11A00000000000000067 /* zenmine-ssh.tar */; };
+		7E0A11A00000000000000068 /* pl27-settings.deb in Resources */ = {isa = PBXBuildFile; fileRef = 7E0A11A00000000000000069 /* pl27-settings.deb */; };
 		7E0A11A00000000000000060 /* ZenmineProfiles.json in Resources */ = {isa = PBXBuildFile; fileRef = 7E0A11A00000000000000061 /* ZenmineProfiles.json */; };
 		7E0A11A00000000000000062 /* A12-h11.profile.template.json in Resources */ = {isa = PBXBuildFile; fileRef = 7E0A11A00000000000000063 /* A12-h11.profile.template.json */; };
 		7E0A11A00000000000000064 /* A13-h12.profile.template.json in Resources */ = {isa = PBXBuildFile; fileRef = 7E0A11A00000000000000065 /* A13-h12.profile.template.json */; };
@@ -727,7 +727,7 @@
 		7E0A11A00000000000000051 /* dhinakg-keyring.deb */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; path = "dhinakg-keyring.deb"; sourceTree = "<group>"; };
 		7E0A11A00000000000000053 /* giveMeRoot-sileo-fixed.bin */ = {isa = PBXFileReference; lastKnownFileType = file; path = "giveMeRoot-sileo-fixed.bin"; sourceTree = "<group>"; };
 		7E0A11A00000000000000055 /* sileo-persona-fixed.bin */ = {isa = PBXFileReference; lastKnownFileType = file; path = "sileo-persona-fixed.bin"; sourceTree = "<group>"; };
-		7E0A11A00000000000000067 /* zenmine-ssh.tar */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; path = "zenmine-ssh.tar"; sourceTree = "<group>"; };
+		7E0A11A00000000000000069 /* pl27-settings.deb */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = "pl27-settings.deb"; path = "../../../Packages/pl27-settings/pl27-settings.deb"; sourceTree = "<group>"; };
 		7E0A11A00000000000000061 /* ZenmineProfiles.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "ZenmineProfiles.json"; sourceTree = "<group>"; };
 		7E0A11A00000000000000063 /* A12-h11.profile.template.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "A12-h11.profile.template.json"; sourceTree = "<group>"; };
 		7E0A11A00000000000000065 /* A13-h12.profile.template.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "A13-h12.profile.template.json"; sourceTree = "<group>"; };
@@ -1470,7 +1470,7 @@
 				7E0A11A00000000000000051 /* dhinakg-keyring.deb */,
 				7E0A11A00000000000000053 /* giveMeRoot-sileo-fixed.bin */,
 				7E0A11A00000000000000055 /* sileo-persona-fixed.bin */,
-				7E0A11A00000000000000067 /* zenmine-ssh.tar */,
+				7E0A11A00000000000000069 /* pl27-settings.deb */,
 				7E0A11A00000000000000061 /* ZenmineProfiles.json */,
 				7E0A11A00000000000000063 /* A12-h11.profile.template.json */,
 				7E0A11A00000000000000065 /* A13-h12.profile.template.json */,
@@ -2085,7 +2085,7 @@
 				7E0A11A00000000000000050 /* dhinakg-keyring.deb in Resources */,
 				7E0A11A00000000000000052 /* giveMeRoot-sileo-fixed.bin in Resources */,
 				7E0A11A00000000000000054 /* sileo-persona-fixed.bin in Resources */,
-				7E0A11A00000000000000066 /* zenmine-ssh.tar in Resources */,
+				7E0A11A00000000000000068 /* pl27-settings.deb in Resources */,
 				7E0A11A00000000000000060 /* ZenmineProfiles.json in Resources */,
 				7E0A11A00000000000000062 /* A12-h11.profile.template.json in Resources */,
 				7E0A11A00000000000000064 /* A13-h12.profile.template.json in Resources */,

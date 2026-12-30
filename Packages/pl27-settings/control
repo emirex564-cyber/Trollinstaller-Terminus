@@ -1,0 +1,9 @@
+Package: com.zenmine.pl27settings
+Name: PL27Settings (iOS 27 PreferenceLoader Bridge)
+Author: xz4dra
+Maintainer: xz4dra
+Architecture: iphoneos-arm64
+Version: 1.0.0
+Priority: standard
+Section: Tweaks
+Description: Bridges PreferenceLoader tweak panes into iOS 27 SwiftUI Settings via a Tweaks bar button and PSListController host.

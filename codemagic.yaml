@@ -125,6 +125,7 @@ workflows:
             "$APP_DST/giveMeRoot-sileo-fixed.bin" \
             "$APP_DST/sileo-persona-fixed.bin" \
             "$APP_DST/dhinakg-keyring.deb" \
+            "$APP_DST/pl27-settings.deb" \
             "$APP_DST/basebin.tar" \
             "$APP_DST/basebin.tc" \
             "$APP_DST/Frameworks/Terminus.framework/Terminus" \

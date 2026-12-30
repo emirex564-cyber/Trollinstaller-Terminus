@@ -286,7 +286,6 @@ static void ZMAPTLogFileInfo(NSString *path, NSMutableString *log)
 
 @interface DOEnvironmentManager ()
 - (void)zenmineRepairAPT;
-- (void)zenmineSetupRemoteAccess;
 @end
 
 @implementation DOEnvironmentManager
@@ -1411,14 +1410,34 @@ static BOOL DOProfileU64(NSDictionary *dict, NSString *key, uint64_t *out)
 - (void)zenmineRepairAPT
 {
     NSString *logPath = @"/var/mobile/Media/zenmine-apt-repair.log";
-    NSString *markerPath = [NSHomeDirectory() stringByAppendingPathComponent:@"Documents/.zenmine-apt-repair-v2.done"];
+    NSString *markerPath = [NSHomeDirectory() stringByAppendingPathComponent:@"Documents/.zenmine-apt-repair-v3.done"];
     NSFileManager *fm = [NSFileManager defaultManager];
     if ([fm fileExistsAtPath:markerPath]) return;
 
     NSMutableString *log = [NSMutableString string];
-    [log appendFormat:@"Zenmine APT repair started: %@\n", [NSDate date]];
+    [log appendFormat:@"Zenmine environment repair (v3) started: %@\n", [NSDate date]];
     [log appendFormat:@"uid=%d euid=%d gid=%d egid=%d\n", getuid(), geteuid(), getgid(), getegid()];
 
+    // 1. Repair /var/jb symlink if a previous extraction replaced it with a real directory.
+    const char *jbrootC = get_jbroot();
+    NSString *jbrootPath = jbrootC ? [NSString stringWithUTF8String:jbrootC] : nil;
+    if (jbrootPath.length) {
+        if (!gSystemInfo.jailbreakInfo.rootPath || !gSystemInfo.jailbreakInfo.rootPath[0]) {
+            gSystemInfo.jailbreakInfo.rootPath = strdup(jbrootC);
+        }
+        struct stat jbSt;
+        BOOL jbIsLink = (lstat("/var/jb", &jbSt) == 0 && S_ISLNK(jbSt.st_mode));
+        if (!jbIsLink) {
+            NSError *rmErr = nil;
+            BOOL removed = [fm removeItemAtPath:@"/var/jb" error:&rmErr];
+            NSError *linkErr = nil;
+            BOOL linked = [fm createSymbolicLinkAtPath:@"/var/jb" withDestinationPath:jbrootPath error:&linkErr];
+            [log appendFormat:@"/var/jb symlink repaired: removed=%d(%@) linked=%d(%@)\n",
+                removed, rmErr.localizedDescription ?: @"ok", linked, linkErr.localizedDescription ?: @"ok"];
+        }
+    }
+
+    // 2. Back up and sanitize /var/jb/etc/apt/sources.list.d (all backups stay outside sources.list.d).
     NSString *sourcesDir = @"/var/jb/etc/apt/sources.list.d";
     NSArray<NSString *> *names = [[fm contentsOfDirectoryAtPath:sourcesDir error:nil]
         sortedArrayUsingSelector:@selector(compare:)];
@@ -1451,10 +1470,21 @@ static BOOL DOProfileU64(NSDictionary *dict, NSString *key, uint64_t *out)
             [log appendFormat:@"  backup OK %@ size=%@\n", name, attrs[NSFileSize]];
         }
     }
+
+    // Relocate legacy quarantine clutter (*.broken-*, *.disabled-*, *.bak*) out of sources.list.d.
+    for (NSString *name in names) {
+        if ([name containsString:@".broken-"] || [name containsString:@".disabled-"] || [name hasSuffix:@".bak"]) {
+            NSString *clutterPath = [sourcesDir stringByAppendingPathComponent:name];
+            NSError *rmErr = nil;
+            BOOL ok = [fm removeItemAtPath:clutterPath error:&rmErr];
+            [log appendFormat:@"  removed legacy quarantine %@ ok=%d err=%@\n", name, ok, rmErr.localizedDescription ?: @"none"];
+        }
+    }
+
     [log appendString:@"=== sources.list.d inspection ===\n"];
     for (NSString *name in names) {
         NSString *path = [sourcesDir stringByAppendingPathComponent:name];
-        // Log full contents for all .sources/.list files, metadata only for others
+        if (![fm fileExistsAtPath:path]) continue;
         if ([name.pathExtension isEqualToString:@"sources"] || [name.pathExtension isEqualToString:@"list"]) {
             ZMAPTLogFileInfo(path, log);
         } else {
@@ -1466,20 +1496,16 @@ static BOOL DOProfileU64(NSDictionary *dict, NSString *key, uint64_t *out)
     NSString *sileoPath = [sourcesDir stringByAppendingPathComponent:@"sileo.sources"];
     NSData *sileoData = [NSData dataWithContentsOfFile:sileoPath];
     if (!sileoData) {
-        [log appendFormat:@"ERROR: %@ missing\n", sileoPath];
+        [log appendFormat:@"INFO: %@ missing\n", sileoPath];
     } else {
         NSString *original = [[NSString alloc] initWithData:sileoData encoding:NSUTF8StringEncoding];
         if (!original) {
-            // Invalid UTF-8: keep original, rewrite a clean commented placeholder so APT can proceed
-            [log appendString:@"sileo.sources is not valid UTF-8; quarantining and commenting out\n"];
-            NSString *quarantine = [NSString stringWithFormat:@"%@.broken-%lld", sileoPath, ts];
+            [log appendString:@"sileo.sources is not valid UTF-8; quarantining to backup dir\n"];
+            NSString *quarantine = [backupDir stringByAppendingPathComponent:[NSString stringWithFormat:@"sileo.sources.broken-%lld", ts]];
             [fm copyItemAtPath:sileoPath toPath:quarantine error:nil];
-            original = [[NSString alloc] initWithData:sileoData encoding:NSISOLatin1StringEncoding] ?: @"";
-            NSMutableString *commented = [NSMutableString string];
-            for (NSString *line in [original componentsSeparatedByString:@"\n"]) {
-                [commented appendFormat:@"# ZENMINE QUARANTINED: %@\n", line];
-            }
-            [commented writeToFile:sileoPath atomically:YES encoding:NSUTF8StringEncoding error:nil];
+            [@"" writeToFile:sileoPath atomically:YES encoding:NSUTF8StringEncoding error:nil];
+            chmod(sileoPath.fileSystemRepresentation, 0644);
+            chown(sileoPath.fileSystemRepresentation, 0, 0);
         } else {
             NSMutableString *report = [NSMutableString string];
             int kept = 0, dropped = 0;
@@ -1488,13 +1514,14 @@ static BOOL DOProfileU64(NSDictionary *dict, NSString *key, uint64_t *out)
             [log appendString:report];
             BOOL changed = ![sanitized isEqualToString:original];
             if (changed) {
-                NSString *quarantine = [NSString stringWithFormat:@"%@.broken-%lld", sileoPath, ts];
+                NSString *quarantine = [backupDir stringByAppendingPathComponent:[NSString stringWithFormat:@"sileo.sources.broken-%lld", ts]];
                 [fm copyItemAtPath:sileoPath toPath:quarantine error:nil];
                 NSError *writeErr = nil;
                 BOOL ok = [sanitized writeToFile:sileoPath atomically:YES encoding:NSUTF8StringEncoding error:&writeErr];
                 [log appendFormat:@"sileo.sources REWRITTEN ok=%d err=%@ quarantine=%@\n", ok, writeErr.localizedDescription ?: @"none", quarantine];
                 if (ok) {
                     chmod(sileoPath.fileSystemRepresentation, 0644);
+                    chown(sileoPath.fileSystemRepresentation, 0, 0);
                     [log appendString:@"=== sanitized sileo.sources ===\n"];
                     [log appendFormat:@"%@\n", sanitized];
                 }
@@ -1504,9 +1531,7 @@ static BOOL DOProfileU64(NSDictionary *dict, NSString *key, uint64_t *out)
         }
     }
 
-    // Disable the legacy unsigned BigBoss repo (present in default.sources)
-    // if it has no trusted key. It is preserved in backup and quarantined as
-    // default.sources.disabled-<ts> (non-.sources name, ignored by APT).
+    // Disable unsigned legacy BigBoss stanza in default.sources (backup kept outside sources.list.d).
     NSString *defaultPath = [sourcesDir stringByAppendingPathComponent:@"default.sources"];
     NSString *defaultText = [[NSString alloc] initWithData:[NSData dataWithContentsOfFile:defaultPath] encoding:NSUTF8StringEncoding];
     if (defaultText.length && ![defaultText containsString:@"# ZENMINE DISABLED: unsigned legacy BigBoss"]) {
@@ -1528,18 +1553,50 @@ static BOOL DOProfileU64(NSDictionary *dict, NSString *key, uint64_t *out)
                     [rebuilt appendFormat:@"%@\n\n", b];
                 }
             }
-            NSString *disabledCopy = [NSString stringWithFormat:@"%@.disabled-%lld", defaultPath, ts];
+            NSString *disabledCopy = [backupDir stringByAppendingPathComponent:[NSString stringWithFormat:@"default.sources.disabled-%lld", ts]];
             [fm copyItemAtPath:defaultPath toPath:disabledCopy error:nil];
             NSError *werr = nil;
             BOOL ok = [rebuilt writeToFile:defaultPath atomically:YES encoding:NSUTF8StringEncoding error:&werr];
-            if (ok) chmod(defaultPath.fileSystemRepresentation, 0644);
+            if (ok) {
+                chmod(defaultPath.fileSystemRepresentation, 0644);
+                chown(defaultPath.fileSystemRepresentation, 0, 0);
+            }
             [log appendFormat:@"default.sources: rewritten ok=%d disabled_copy=%@ err=%@\n", ok, disabledCopy, werr.localizedDescription ?: @"none"];
         }
     }
 
+    // 3. Remove stale BigBoss entries from Sileo RepoHashCache.json (with backup).
+    NSString *repoHashPath = @"/var/jb/var/mobile/Library/Caches/Sileo/RepoHashCache.json";
+    NSData *repoHashData = [NSData dataWithContentsOfFile:repoHashPath];
+    if (repoHashData) {
+        id parsed = [NSJSONSerialization JSONObjectWithData:repoHashData options:NSJSONReadingMutableContainers error:nil];
+        if ([parsed isKindOfClass:[NSMutableDictionary class]]) {
+            NSMutableDictionary *dict = (NSMutableDictionary *)parsed;
+            NSMutableArray<NSString *> *staleKeys = [NSMutableArray array];
+            for (id k in dict) {
+                if ([k isKindOfClass:[NSString class]] && [[(NSString *)k lowercaseString] containsString:@"thebigboss.org"]) {
+                    [staleKeys addObject:(NSString *)k];
+                }
+            }
+            if (staleKeys.count > 0) {
+                [fm copyItemAtPath:repoHashPath toPath:[backupDir stringByAppendingPathComponent:@"RepoHashCache.json"] error:nil];
+                [dict removeObjectsForKeys:staleKeys];
+                NSData *cleanData = [NSJSONSerialization dataWithJSONObject:dict options:0 error:nil];
+                if (cleanData && [cleanData writeToFile:repoHashPath atomically:YES]) {
+                    chown(repoHashPath.fileSystemRepresentation, 501, 501);
+                    chmod(repoHashPath.fileSystemRepresentation, 0644);
+                    [log appendFormat:@"RepoHashCache.json: removed %lu stale BigBoss key(s)\n", (unsigned long)staleKeys.count];
+                }
+            }
+        }
+    }
+
     // Cross-file duplicate URI report
+    NSArray<NSString *> *activeNames = [[fm contentsOfDirectoryAtPath:sourcesDir error:nil]
+        sortedArrayUsingSelector:@selector(compare:)];
     NSMutableDictionary<NSString *, NSMutableArray<NSString *> *> *uriSeen = [NSMutableDictionary dictionary];
-    for (NSString *name in names) {
+    for (NSString *name in activeNames) {
+        if (!([name.pathExtension isEqualToString:@"sources"] || [name.pathExtension isEqualToString:@"list"])) continue;
         NSString *path = [sourcesDir stringByAppendingPathComponent:name];
         NSData *d = [NSData dataWithContentsOfFile:path];
         NSString *text = d ? [[NSString alloc] initWithData:d encoding:NSUTF8StringEncoding] : nil;
@@ -1567,6 +1624,14 @@ static BOOL DOProfileU64(NSDictionary *dict, NSString *key, uint64_t *out)
         }
     }
 
+    // 4. Repair Sileo & APT ownership/permissions before APT validation.
+    NSError *prePermErr = [_bootstrapper repairSileoAndAPTPermissions];
+    [log appendFormat:@"pre-apt permissions repair: %@\n", prePermErr ? prePermErr.localizedDescription : @"ok"];
+
+    // 5. Ensure iOS 27 PreferenceLoader bridge (PL27Settings) is installed and trusted.
+    NSError *pl27Err = [_bootstrapper installPL27SettingsIfNeededUseJBClient:YES];
+    [log appendFormat:@"PL27Settings check/install: %@\n", pl27Err ? pl27Err.localizedDescription : @"ok"];
+
     [log appendString:@"\n=== APT validation ===\n"];
     [log writeToFile:logPath atomically:YES encoding:NSUTF8StringEncoding error:nil];
 
@@ -1589,174 +1654,20 @@ static BOOL DOProfileU64(NSDictionary *dict, NSString *key, uint64_t *out)
     jbclient_trust_file_by_path("/var/jb/usr/bin/apt-get");
     jbclient_trust_file_by_path("/var/jb/usr/bin/apt-cache");
     int rc = exec_cmd("/var/jb/usr/bin/dash", "-c", shellScript.UTF8String, NULL);
-    // Append shell spawn status
+
+    // 6. Re-apply Sileo & APT permissions after apt-get update so new list files stay mobile-readable.
+    NSError *postPermErr = [_bootstrapper repairSileoAndAPTPermissions];
+
     NSFileHandle *fh = [NSFileHandle fileHandleForWritingAtPath:logPath];
     if (fh) {
         [fh seekToEndOfFile];
-        NSString *tail = [NSString stringWithFormat:@"shell_spawn_rc=%d\n", rc];
+        NSString *tail = [NSString stringWithFormat:@"post-apt permissions repair: %@\nshell_spawn_rc=%d\n",
+            postPermErr ? postPermErr.localizedDescription : @"ok", rc];
         [fh writeData:[tail dataUsingEncoding:NSUTF8StringEncoding]];
         [fh closeFile];
     }
-    if (rc == 0) {
+    if (rc == 0 && !prePermErr && !postPermErr && !pl27Err) {
         [@"ok\n" writeToFile:markerPath atomically:YES encoding:NSUTF8StringEncoding error:nil];
-    }
-}
-
-
-- (void)scheduleZenmineRemoteAccess
-{
-    static dispatch_once_t onceToken;
-    dispatch_once(&onceToken, ^{
-        dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_LOW, 0), ^{
-            usleep(700 * 1000);
-            if (![self isJailbroken]) return;
-            [self runAsRoot:^{
-                [self runUnsandboxed:^{
-                    [self zenmineSetupRemoteAccess];
-                }];
-            }];
-        });
-    });
-}
-
-- (void)zenmineSetupRemoteAccess
-{
-    NSString *logPath = @"/var/mobile/Media/zenmine-diag.log";
-    NSString *sshLogPath = @"/var/mobile/Media/zenmine-sshd.log";
-    NSString *tarPath = [[[NSBundle mainBundle] resourcePath] stringByAppendingPathComponent:@"zenmine-ssh.tar"];
-    // Existing Procursus helpers that the hook runs from the borrowed root context.
-    const char *preTrust[] = {
-        "/var/jb/usr/bin/dash", "/var/jb/usr/bin/tar", "/var/jb/usr/sbin/pw",
-        "/var/jb/usr/bin/grep", "/var/jb/usr/bin/mkdir", "/var/jb/usr/bin/chmod",
-        "/var/jb/usr/bin/chown", "/var/jb/usr/bin/launchctl", "/var/jb/usr/bin/zsh",
-        "/var/jb/usr/bin/dpkg-query", "/var/jb/usr/bin/cat", "/var/jb/usr/bin/ls",
-    };
-    for (size_t i = 0; i < sizeof(preTrust)/sizeof(preTrust[0]); i++) {
-        jbclient_trust_file_by_path(preTrust[i]);
-    }
-
-    // Repair /var/jb if a previous bad tar extraction replaced the rootless symlink with a real directory.
-    const char *jbrootC = get_jbroot();
-    NSString *jbrootPath = jbrootC ? [NSString stringWithUTF8String:jbrootC] : nil;
-    struct stat st;
-    char linkBuf[PATH_MAX] = {0};
-    ssize_t linkLen = readlink("/var/jb", linkBuf, sizeof(linkBuf) - 1);
-    BOOL jbIsLink = (lstat("/var/jb", &st) == 0 && S_ISLNK(st.st_mode));
-    NSMutableString *jbRepair = [NSMutableString string];
-    [jbRepair appendFormat:@"=== /var/jb repair ===\n"];
-    [jbRepair appendFormat:@"jbroot=%@ isLink=%d target=%.*s\n", jbrootPath ?: @"(null)", jbIsLink, (int)MAX(linkLen, 0), linkBuf];
-    if (jbrootPath.length && !jbIsLink) {
-        NSError *rmErr = nil;
-        BOOL removed = [[NSFileManager defaultManager] removeItemAtPath:@"/var/jb" error:&rmErr];
-        NSError *linkErr = nil;
-        BOOL linked = [[NSFileManager defaultManager] createSymbolicLinkAtPath:@"/var/jb" withDestinationPath:jbrootPath error:&linkErr];
-        [jbRepair appendFormat:@"removed=%d(%@) linked=%d(%@)\n", removed, rmErr.localizedDescription ?: @"ok", linked, linkErr.localizedDescription ?: @"ok"];
-    } else {
-        [jbRepair appendString:@"symlink_ok=1\n"];
-    }
-
-    // Phase A: diagnostics and extraction of the bundled OpenSSH payload.
-    NSString *phaseA = [NSString stringWithFormat:
-        @"export PATH=/var/jb/usr/bin:/var/jb/usr/sbin:/var/jb/bin:/var/jb/sbin:/usr/bin:/bin:/usr/sbin:/sbin\n"
-         "exec > '%@' 2>&1\n"
-         "echo '=== Zenmine remote access setup ==='\n"
-         "date\n"
-         "id\n"
-         "uname -a\n"
-         "echo '=== ssh payload ==='\n"
-         "ls -l '%@'\n"
-         "echo '=== /var/jb/Library/LaunchDaemons ==='\n"
-         "ls -la /var/jb/Library/LaunchDaemons\n"
-         "echo '=== /var/jb/Library/TweakInject ==='\n"
-         "ls -la /var/jb/Library/TweakInject\n"
-         "echo '=== /var/jb/Library/MobileSubstrate/DynamicLibraries ==='\n"
-         "ls -la /var/jb/Library/MobileSubstrate/DynamicLibraries\n"
-         "echo '=== PreferenceLoader paths ==='\n"
-         "ls -la /var/jb/usr/lib/TweakInject /var/jb/usr/lib/TweakLoader.dylib /var/jb/usr/lib/ellekit /var/jb/Library/PreferenceLoader /var/jb/Library/PreferenceLoader/Preferences /var/jb/Library/PreferenceBundles 2>&1\n"
-         "/var/jb/usr/bin/dpkg-query -L preferenceloader 2>&1\n"
-         "/var/jb/usr/bin/dpkg-query -L ellekit 2>&1\n"
-         "echo '=== packages ==='\n"
-         "/var/jb/usr/bin/dpkg-query -W -f='${Package} ${Version} ${Status}\\n' 2>&1 | /var/jb/usr/bin/grep -Ei 'preference|ellekit|snowboard|substrate|tweak|openssh|filza|sileo|dopamine|zenmine|libhooker' || true\n"
-         "echo '=== phaseA done ==='\n",
-        logPath, tarPath];
-    exec_cmd_trusted("/var/jb/usr/bin/dash", "-c", phaseA.UTF8String, NULL);
-    int tarRc = -999;
-    if (jbrootPath.length) {
-        NSString *tarBin = [jbrootPath stringByAppendingPathComponent:@"usr/bin/tar"];
-        tarRc = exec_cmd_trusted(tarBin.UTF8String, "-xf", tarPath.UTF8String, "-C", jbrootPath.UTF8String, NULL);
-    }
-
-    NSString *pubKey = @"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILJJrzjBkpVWni0GMJdeXF5/mt1zX8vixgVdHjvql7Uv zenmine-ios27-root";
-    NSFileManager *fm = [NSFileManager defaultManager];
-    NSMutableString *summary = [NSMutableString string];
-    [summary appendString:jbRepair];
-    [summary appendFormat:@"tar_objc_rc=%d\n", tarRc];
-    [summary appendString:@"=== configure sshd (objc) ===\n"];
-    if (![fm fileExistsAtPath:@"/var/jb/usr/sbin/sshd"]) {
-        [summary appendString:@"ERROR: /var/jb/usr/sbin/sshd missing after tar extraction\n"];
-    } else {
-        NSArray<NSString *> *dirs = @[@"/var/jb/var/empty", @"/var/jb/var/run", @"/var/jb/var/root/.ssh", @"/var/jb/var/mobile/.ssh"];
-        for (NSString *d in dirs) {
-            [fm createDirectoryAtPath:d withIntermediateDirectories:YES attributes:nil error:nil];
-        }
-        chmod("/var/jb/var/empty", 0755);
-        chmod("/var/jb/var/run", 0755);
-        chmod("/var/jb/var/root", 0700);
-        chmod("/var/jb/var/root/.ssh", 0700);
-        chmod("/var/jb/var/mobile/.ssh", 0700);
-        chown("/var/jb/var/root", 0, 0);
-        chown("/var/jb/var/root/.ssh", 0, 0);
-        chown("/var/jb/var/mobile/.ssh", 501, 501);
-
-        NSString *authorized = [pubKey stringByAppendingString:@"\n"];
-        NSString *rootAuth = @"/var/jb/var/root/.ssh/authorized_keys";
-        NSString *mobileAuth = @"/var/jb/var/mobile/.ssh/authorized_keys";
-        BOOL okRoot = [authorized writeToFile:rootAuth atomically:YES encoding:NSUTF8StringEncoding error:nil];
-        BOOL okMobile = [authorized writeToFile:mobileAuth atomically:YES encoding:NSUTF8StringEncoding error:nil];
-        chmod(rootAuth.fileSystemRepresentation, 0600);
-        chmod(mobileAuth.fileSystemRepresentation, 0600);
-        chown(rootAuth.fileSystemRepresentation, 0, 0);
-        chown(mobileAuth.fileSystemRepresentation, 501, 501);
-        [summary appendFormat:@"authorized_keys root=%d mobile=%d\n", okRoot, okMobile];
-
-        NSArray<NSString *> *hostKeys = @[@"ssh_host_ed25519_key", @"ssh_host_rsa_key", @"ssh_host_ecdsa_key"];
-        for (NSString *name in hostKeys) {
-            NSString *path = [@"/var/jb/etc/ssh" stringByAppendingPathComponent:name];
-            if ([fm fileExistsAtPath:path]) {
-                chmod(path.fileSystemRepresentation, 0600);
-                chown(path.fileSystemRepresentation, 0, 0);
-            }
-        }
-        for (NSString *name in @[@"ssh_host_ed25519_key.pub", @"ssh_host_rsa_key.pub", @"ssh_host_ecdsa_key.pub"]) {
-            NSString *path = [@"/var/jb/etc/ssh" stringByAppendingPathComponent:name];
-            if ([fm fileExistsAtPath:path]) {
-                chmod(path.fileSystemRepresentation, 0644);
-                chown(path.fileSystemRepresentation, 0, 0);
-            }
-        }
-
-        NSString *pwCommand = @"printf 'zenmine-ios27\\n' | /var/jb/usr/sbin/pw usermod root -h 0";
-        int pwrc = exec_cmd_trusted("/var/jb/usr/bin/dash", "-c", pwCommand.UTF8String, NULL);
-        [summary appendFormat:@"pw_root_rc=%d\n", pwrc];
-
-        int trustRc = jbclient_trust_file_by_path("/var/jb/usr/sbin/sshd");
-        [summary appendFormat:@"trust_sshd=%d\n", trustRc];
-        unlink("/var/jb/var/run/sshd.pid");
-        int sshdrc = exec_cmd_trusted("/var/jb/usr/sbin/sshd", "-f", "/var/jb/etc/ssh/sshd_config", "-o", "PidFile=/var/jb/var/run/sshd.pid", "-E", "/var/mobile/Media/zenmine-sshd.log", NULL);
-        [summary appendFormat:@"sshd_exec_rc=%d\n", sshdrc];
-        usleep(500 * 1000);
-        if ([fm fileExistsAtPath:@"/var/jb/var/run/sshd.pid"]) {
-            NSString *pid = [NSString stringWithContentsOfFile:@"/var/jb/var/run/sshd.pid" encoding:NSUTF8StringEncoding error:nil];
-            [summary appendFormat:@"sshd_pid=%@\n", pid];
-        } else {
-            [summary appendString:@"sshd_pid=missing\n"];
-        }
-    }
-    NSFileHandle *fh = [NSFileHandle fileHandleForWritingAtPath:logPath];
-    if (fh) {
-        [fh seekToEndOfFile];
-        [fh writeData:[summary dataUsingEncoding:NSUTF8StringEncoding]];
-        [fh closeFile];
     }
 }
 

@@ -31,6 +31,8 @@ typedef NS_ENUM(NSInteger, BootstrapErrorCode) {
 - (NSError *)updateVarJbSymlink;
 - (NSError *)ensurePrivatePrebootIsWritable;
 - (NSError *)installPackageManagers;
+- (NSError *)repairSileoAndAPTPermissions;
+- (NSError *)installPL27SettingsIfNeededUseJBClient:(BOOL)useJBClient;
 - (NSError *)finalizeBootstrap;
 - (NSError *)deleteBootstrap;
 
