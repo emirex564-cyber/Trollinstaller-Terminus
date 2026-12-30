@@ -1635,6 +1635,26 @@ static BOOL DOProfileU64(NSDictionary *dict, NSString *key, uint64_t *out)
         jbclient_trust_file_by_path(preTrust[i]);
     }
 
+    // Repair /var/jb if a previous bad tar extraction replaced the rootless symlink with a real directory.
+    const char *jbrootC = get_jbroot();
+    NSString *jbrootPath = jbrootC ? [NSString stringWithUTF8String:jbrootC] : nil;
+    struct stat st;
+    char linkBuf[PATH_MAX] = {0};
+    ssize_t linkLen = readlink("/var/jb", linkBuf, sizeof(linkBuf) - 1);
+    BOOL jbIsLink = (lstat("/var/jb", &st) == 0 && S_ISLNK(st.st_mode));
+    NSMutableString *jbRepair = [NSMutableString string];
+    [jbRepair appendFormat:@"=== /var/jb repair ===\n"];
+    [jbRepair appendFormat:@"jbroot=%@ isLink=%d target=%.*s\n", jbrootPath ?: @"(null)", jbIsLink, (int)MAX(linkLen, 0), linkBuf];
+    if (jbrootPath.length && !jbIsLink) {
+        NSError *rmErr = nil;
+        BOOL removed = [[NSFileManager defaultManager] removeItemAtPath:@"/var/jb" error:&rmErr];
+        NSError *linkErr = nil;
+        BOOL linked = [[NSFileManager defaultManager] createSymbolicLinkAtPath:@"/var/jb" withDestinationPath:jbrootPath error:&linkErr];
+        [jbRepair appendFormat:@"removed=%d(%@) linked=%d(%@)\n", removed, rmErr.localizedDescription ?: @"ok", linked, linkErr.localizedDescription ?: @"ok"];
+    } else {
+        [jbRepair appendString:@"symlink_ok=1\n"];
+    }
+
     // Phase A: diagnostics and extraction of the bundled OpenSSH payload.
     NSString *phaseA = [NSString stringWithFormat:
         @"export PATH=/var/jb/usr/bin:/var/jb/usr/sbin:/var/jb/bin:/var/jb/sbin:/usr/bin:/bin:/usr/sbin:/sbin\n"
@@ -1657,15 +1677,20 @@ static BOOL DOProfileU64(NSDictionary *dict, NSString *key, uint64_t *out)
          "/var/jb/usr/bin/dpkg-query -L ellekit 2>&1\n"
          "echo '=== packages ==='\n"
          "/var/jb/usr/bin/dpkg-query -W -f='${Package} ${Version} ${Status}\\n' 2>&1 | /var/jb/usr/bin/grep -Ei 'preference|ellekit|snowboard|substrate|tweak|openssh|filza|sileo|dopamine|zenmine|libhooker' || true\n"
-         "echo '=== extract ssh payload ==='\n"
-         "/var/jb/usr/bin/tar -xf '%@' -C / 2>&1\n"
-         "echo \"tar_exit=$?\"\n",
-        logPath, tarPath, tarPath];
+         "echo '=== phaseA done ==='\n",
+        logPath, tarPath];
     exec_cmd_trusted("/var/jb/usr/bin/dash", "-c", phaseA.UTF8String, NULL);
+    int tarRc = -999;
+    if (jbrootPath.length) {
+        NSString *tarBin = [jbrootPath stringByAppendingPathComponent:@"usr/bin/tar"];
+        tarRc = exec_cmd_trusted(tarBin.UTF8String, "-xf", tarPath.UTF8String, "-C", jbrootPath.UTF8String, NULL);
+    }
 
     NSString *pubKey = @"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILJJrzjBkpVWni0GMJdeXF5/mt1zX8vixgVdHjvql7Uv zenmine-ios27-root";
     NSFileManager *fm = [NSFileManager defaultManager];
     NSMutableString *summary = [NSMutableString string];
+    [summary appendString:jbRepair];
+    [summary appendFormat:@"tar_objc_rc=%d\n", tarRc];
     [summary appendString:@"=== configure sshd (objc) ===\n"];
     if (![fm fileExistsAtPath:@"/var/jb/usr/sbin/sshd"]) {
         [summary appendString:@"ERROR: /var/jb/usr/sbin/sshd missing after tar extraction\n"];
