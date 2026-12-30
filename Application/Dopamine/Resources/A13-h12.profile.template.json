@@ -1,0 +1,49 @@
+{
+  "schema": "zenmine-profile-template-1",
+  "status": "template",
+  "chip": "A13",
+  "ane_architecture": "h12",
+  "hwx_subtype": 3,
+  "ane_generation": 11,
+  "geometry": "redirect",
+  "ane_planes": {
+    "read_post_object_link_offset": 9984,
+    "read_sink_low_plane": 237,
+    "read_sink_high_plane": 238,
+    "write_low_plane": 93,
+    "write_high_plane": 94
+  },
+  "required_profile_header": {
+    "schema": 1,
+    "machine": "<iPhone12,x>",
+    "build": "<27.x build>",
+    "kernel_uuid": "<kern.uuid>",
+    "kernel_sha256": "<decompressed exact kernelcache sha256>"
+  },
+  "required_extra_db_offsets": [
+    "static_kernel_base",
+    "image_size",
+    "trace_ring_base",
+    "trace_ring_counter",
+    "scratch_base",
+    "scratch_size",
+    "host_vm_info64_control_base",
+    "host_vm_info64_data_base",
+    "host_vm_info64_size",
+    "socket_pid_hash_descriptor",
+    "socket_aperture_count_pointer",
+    "socket_aperture_table_pointer",
+    "socket_debug",
+    "bulk_read_control_base",
+    "bulk_read_data_base",
+    "bulk_read_ack_control_base",
+    "bulk_read_ack_data_base",
+    "read_post_object_link_offset",
+    "read_sink_low_plane",
+    "read_sink_high_plane",
+    "write_low_plane",
+    "write_high_plane",
+    "ane_hwx_cpu_subtype"
+  ],
+  "note": "Place an exact lara-f2 schema profile named <machine>-<build>.json in Application/Dopamine/Resources/ and add a validated entry to ZenmineProfiles.json. Validate the exact kernelcache SHA256/UUID and h12 plane table on the target device before marking it validated."
+}

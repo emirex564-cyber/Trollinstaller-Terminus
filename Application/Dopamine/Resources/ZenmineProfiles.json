@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "product": "Zenmine",
+  "bundle_id": "com.opa334.Dopamine",
+  "xnu_major": 13432,
+  "ios_range": {
+    "start": "27.0",
+    "end": "27.2.1"
+  },
+  "chips": {
+    "A12": {
+      "ane_architecture": "h11",
+      "hwx_subtype": 2,
+      "ane_generation": 11,
+      "geometry": "legacy",
+      "read_post_object_link_offset": 0,
+      "read_sink_low_plane": 235,
+      "read_sink_high_plane": 236,
+      "write_low_plane": 91,
+      "write_high_plane": 92,
+      "status": "template_only_unverified",
+      "note": "Expected h11 subtype 2; Terminus currently validates subtypes 3..6 only. Exact A12 profile and carrier validation required."
+    },
+    "A13": {
+      "ane_architecture": "h12",
+      "hwx_subtype": 3,
+      "ane_generation": 11,
+      "geometry": "redirect",
+      "read_post_object_link_offset": 9984,
+      "read_sink_low_plane": 237,
+      "read_sink_high_plane": 238,
+      "write_low_plane": 93,
+      "write_high_plane": 94,
+      "status": "validated_24A5390f",
+      "hwx_subtype_source": "runtime _ANEDeviceInfo aneSubType = 3 on iPhone12,1 24A5390f"
+    }
+  },
+  "models": {
+    "iPhone11,2": "A12",
+    "iPhone11,4": "A12",
+    "iPhone11,6": "A12",
+    "iPhone11,8": "A12",
+    "iPhone12,1": "A13",
+    "iPhone12,3": "A13",
+    "iPhone12,5": "A13",
+    "iPhone12,8": "A13"
+  },
+  "profiles": [
+    {
+      "id": "iPhone12,1-24A5390f",
+      "machine": "iPhone12,1",
+      "chip": "A13",
+      "build": "24A5390f",
+      "xnu_major": 13432,
+      "kernel_uuid": "7AE98A77-D924-3683-84C2-C08E675BF3AB",
+      "kernel_sha256": "023cd1efa2e9bbb04e73dde6fa19c6f85eb58954848debff2931f92178347163",
+      "resource": "iPhone12,1-24A5390f.json",
+      "status": "validated",
+      "xnu_version": "13432.0.94.502.2~2",
+      "ios_version": "27.0",
+      "resources": {
+        "kernelcache": "kernelcache",
+        "sptm": "sptm.img4",
+        "txm": "txm.img4"
+      }
+    }
+  ]
+}

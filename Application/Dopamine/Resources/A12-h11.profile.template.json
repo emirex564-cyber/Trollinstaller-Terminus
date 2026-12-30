@@ -1,0 +1,49 @@
+{
+  "schema": "zenmine-profile-template-1",
+  "status": "template",
+  "chip": "A12",
+  "ane_architecture": "h11",
+  "hwx_subtype": 2,
+  "ane_generation": 11,
+  "geometry": "legacy",
+  "ane_planes": {
+    "read_post_object_link_offset": 0,
+    "read_sink_low_plane": 235,
+    "read_sink_high_plane": 236,
+    "write_low_plane": 91,
+    "write_high_plane": 92
+  },
+  "required_profile_header": {
+    "schema": 1,
+    "machine": "<iPhone11,x>",
+    "build": "<27.x build>",
+    "kernel_uuid": "<kern.uuid>",
+    "kernel_sha256": "<decompressed exact kernelcache sha256>"
+  },
+  "required_extra_db_offsets": [
+    "static_kernel_base",
+    "image_size",
+    "trace_ring_base",
+    "trace_ring_counter",
+    "scratch_base",
+    "scratch_size",
+    "host_vm_info64_control_base",
+    "host_vm_info64_data_base",
+    "host_vm_info64_size",
+    "socket_pid_hash_descriptor",
+    "socket_aperture_count_pointer",
+    "socket_aperture_table_pointer",
+    "socket_debug",
+    "bulk_read_control_base",
+    "bulk_read_data_base",
+    "bulk_read_ack_control_base",
+    "bulk_read_ack_data_base",
+    "read_post_object_link_offset",
+    "read_sink_low_plane",
+    "read_sink_high_plane",
+    "write_low_plane",
+    "write_high_plane",
+    "ane_hwx_cpu_subtype"
+  ],
+  "note": "A12 h11 is prepared as a template only; Terminus h11 carrier geometry and exact per-device offsets must be validated on a real A12 device before removing template status."
+}

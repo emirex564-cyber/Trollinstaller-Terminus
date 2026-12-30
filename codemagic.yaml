@@ -1,0 +1,166 @@
+workflows:
+  ios-unsigned-ipa:
+    name: Zenmine iOS 27 unsigned IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      xcode: latest
+      vars:
+        BASEDIR: "$CM_BUILD_DIR"
+        THEOS: "$CM_BUILD_DIR/theos"
+    scripts:
+      - name: Toolchain versions
+        script: |
+          set -euo pipefail
+          xcodebuild -version
+          xcodebuild -showsdks
+      - name: Install Procursus toolchain
+        script: |
+          set -euo pipefail
+          if [ ! -e /opt/procursus/.procursus_strapped ]; then
+            curl -L https://apt.procurs.us/bootstraps/big_sur/bootstrap-darwin-amd64.tar.zst | zstdcat - | sudo tar -xpkf - -C / || true
+          fi
+          export PATH="/opt/procursus/bin:/opt/procursus/sbin:$PATH"
+          export CPATH="${CPATH:-}:/opt/procursus/include"
+          export LIBRARY_PATH="${LIBRARY_PATH:-}:/opt/procursus/lib"
+          if ! id _apt >/dev/null 2>&1; then
+            NEWUID=$(dscl . -list /Users UniqueID | awk '{print $2}' | sort -ugr | while read -r u; do if [ "$u" -lt 499 ]; then echo $((u+1)); break; fi; done)
+            sudo dscl . -create /Users/_apt UserShell /usr/bin/false
+            sudo dscl . -create /Users/_apt NFSHomeDirectory /var/empty
+            sudo dscl . -create /Users/_apt PrimaryGroupID -1
+            sudo dscl . -create /Users/_apt UniqueID "${NEWUID:-499}"
+            sudo dscl . -create /Users/_apt RealName "APT Sandbox User"
+          fi
+          printf 'Types: deb\nURIs: https://apt.procurs.us\nSuites: big_sur\nComponents: main\n' | sudo tee /opt/procursus/etc/apt/sources.list.d/procursus.sources >/dev/null
+          sudo DEBIAN_FRONTEND=noninteractive apt-get -y update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get -y --allow-downgrades -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confnew" dist-upgrade || true
+          sudo DEBIAN_FRONTEND=noninteractive apt-get -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confnew" install ldid findutils sed coreutils make
+          brew install make libarchive openssl
+      - name: Install THEOS
+        script: |
+          set -euo pipefail
+          export BASEDIR="$CM_BUILD_DIR"
+          export THEOS="$BASEDIR/theos"
+          export PATH="/opt/procursus/bin:/opt/procursus/sbin:$(brew --prefix make)/libexec/gnubin:$PATH"
+          mkdir -p "$THEOS"
+          curl -fsSL https://raw.githubusercontent.com/theos/theos/master/bin/install-theos -o install-theos.sh
+          gsed -E "/^\s*get_theos\s*$/,+1 s/^(\s*)(get_sdks)\s*$/\1mkdir -p \${THEOS}\/sdks\n\1touch \${THEOS}\/sdks\/sdk\n\1\2/g" -i install-theos.sh
+          bash install-theos.sh
+          curl -L https://github.com/theos/sdks/releases/latest/download/iPhoneOS16.5.sdk.tar.xz -o "$THEOS/sdks/iPhoneOS16.5.sdk.tar.xz"
+          gunzip "$THEOS/sdks/iPhoneOS16.5.sdk.tar.xz"
+          tar -xf "$THEOS/sdks/iPhoneOS16.5.sdk.tar" -C "$THEOS/sdks"
+          rm -f "$THEOS/sdks/iPhoneOS16.5.sdk.tar"
+      - name: Build and install trustcache
+        script: |
+          set -euo pipefail
+          export PATH="/opt/procursus/bin:/opt/procursus/sbin:$(brew --prefix make)/libexec/gnubin:$PATH"
+          rm -rf trustcache
+          git clone https://github.com/CRKatri/trustcache
+          cd trustcache
+          export CFLAGS="${CFLAGS:-} -I$(brew --prefix openssl)/include -arch arm64"
+          export LDFLAGS="${LDFLAGS:-} -L$(brew --prefix openssl)/lib -arch arm64"
+          gmake -j"$(sysctl -n hw.logicalcpu)" OPENSSL=1
+          sudo mkdir -p /opt/procursus/bin
+          sudo cp trustcache /opt/procursus/bin/
+      - name: Download bootstraps
+        script: |
+          set -euo pipefail
+          cd Application/Dopamine/Resources
+          ./download_bootstraps.sh
+      - name: Build BaseBin and Packages
+        script: |
+          set -euo pipefail
+          export BASEDIR="$CM_BUILD_DIR"
+          export THEOS="$BASEDIR/theos"
+          export PATH="/opt/procursus/bin:/opt/procursus/sbin:$(brew --prefix make)/libexec/gnubin:$PATH"
+          gmake -C BaseBin BUILD_STANDALONE=0 NIGHTLY=0 -j"$(sysctl -n hw.logicalcpu)"
+          gmake -C Packages BUILD_STANDALONE=0 NIGHTLY=0 -j"$(sysctl -n hw.logicalcpu)"
+      - name: Build Release app (unsigned)
+        script: |
+          set -euo pipefail
+          export BASEDIR="$CM_BUILD_DIR"
+          export THEOS="$BASEDIR/theos"
+          export PATH="/opt/procursus/bin:/opt/procursus/sbin:$(brew --prefix make)/libexec/gnubin:$PATH"
+          rm -rf build
+          mkdir -p build
+          xcodebuild \
+            -project Application/Dopamine.xcodeproj \
+            -scheme Dopamine \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$PWD/build/DerivedData" \
+            ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_ENTITLEMENTS="" \
+            DEVELOPMENT_TEAM="" \
+            clean build 2>&1 | tee "$PWD/build/xcodebuild.log"
+      - name: Stage Payload, verify bundle, strip signatures
+        script: |
+          set -euo pipefail
+          APP_SRC="$PWD/build/DerivedData/Build/Products/Release-iphoneos/Zenmine.app"
+          APP_DST="$PWD/build/Payload/Zenmine.app"
+          if [ ! -d "$APP_SRC" ]; then
+            echo "ERROR: Built app bundle not found at $APP_SRC" >&2
+            exit 1
+          fi
+          rm -rf "$PWD/build/Payload"
+          mkdir -p "$PWD/build/Payload"
+          cp -R "$APP_SRC" "$APP_DST"
+          rm -rf "$APP_DST/_CodeSignature" "$APP_DST/embedded.mobileprovision"
+          plutil -replace UIFileSharingEnabled -bool YES "$APP_DST/Info.plist"
+          plutil -replace UILaunchScreen -json '{}' "$APP_DST/Info.plist"
+          for req in \
+            "$APP_DST/Zenmine" \
+            "$APP_DST/Info.plist" \
+            "$APP_DST/iPhone12,1-24A5390f.json" \
+            "$APP_DST/ZenmineProfiles.json" \
+            "$APP_DST/A12-h11.profile.template.json" \
+            "$APP_DST/A13-h12.profile.template.json" \
+            "$APP_DST/kernelcache" \
+            "$APP_DST/sptm.img4" \
+            "$APP_DST/txm.img4" \
+            "$APP_DST/giveMeRoot-sileo-fixed.bin" \
+            "$APP_DST/sileo-persona-fixed.bin" \
+            "$APP_DST/dhinakg-keyring.deb" \
+            "$APP_DST/basebin.tar" \
+            "$APP_DST/basebin.tc" \
+            "$APP_DST/Frameworks/Terminus.framework/Terminus" \
+            "$APP_DST/Frameworks/Terminus.framework/Info.plist" \
+            "$APP_DST/Frameworks/momentarius.framework/momentarius" \
+            "$APP_DST/Frameworks/momentarius.framework/Info.plist" \
+            "$APP_DST/Frameworks/ClearSword.framework/ClearSword" \
+            "$APP_DST/Frameworks/DarkSword.framework/DarkSword" \
+            "$APP_DST/libjailbreak.dylib" \
+            "$APP_DST/libxpf.dylib" \
+            "$APP_DST/libchoma.dylib" \
+            "$APP_DST/bootstrap_1800.tar.zst" \
+            "$APP_DST/bootstrap_1900.tar.zst"; do
+            if [ ! -e "$req" ]; then
+              echo "ERROR: Missing expected bundle asset: $req" >&2
+              ls -la "$APP_DST" "$APP_DST/Frameworks" || true
+              exit 1
+            fi
+          done
+          codesign --remove-signature "$APP_DST/Zenmine" 2>/dev/null || true
+          find "$APP_DST" -type f \( -name "*.dylib" -o -path "*/Frameworks/*.framework/*" ! -name "*.plist" ! -name "*.hwx" ! -name "*.json" \) | while read -r bin; do
+            if file "$bin" | grep -q "Mach-O"; then
+              codesign --remove-signature "$bin" 2>/dev/null || true
+            fi
+          done
+          shasum -a 256 "$APP_DST/kernelcache" "$APP_DST/sptm.img4" "$APP_DST/txm.img4"
+          plutil -extract UILaunchScreen json -o - "$APP_DST/Info.plist"
+      - name: Package unsigned IPA
+        script: |
+          set -euo pipefail
+          rm -f "$PWD/build/Zenmine-ios27-unsigned.ipa" "$PWD/build/Zenmine-ios27-unsigned.ipa.sha256"
+          (cd "$PWD/build" && zip -qr Zenmine-ios27-unsigned.ipa Payload)
+          shasum -a 256 "$PWD/build/Zenmine-ios27-unsigned.ipa" > "$PWD/build/Zenmine-ios27-unsigned.ipa.sha256"
+          ls -lh "$PWD/build/Zenmine-ios27-unsigned.ipa"
+          cat "$PWD/build/Zenmine-ios27-unsigned.ipa.sha256"
+    artifacts:
+      - build/Zenmine-ios27-unsigned.ipa
+      - build/Zenmine-ios27-unsigned.ipa.sha256
+      - build/xcodebuild.log
