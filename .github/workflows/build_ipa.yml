@@ -5,17 +5,23 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      runner:
+        description: "Runner label"
+        required: false
+        default: macos-15
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: build-ipa-${{ github.ref }}
-  cancel-in-progress: true
+  group: build-ipa-${{ github.ref }}-${{ github.run_id }}
+  cancel-in-progress: false
 
 jobs:
   build-ipa:
-    runs-on: macos-15
+    runs-on: ${{ inputs.runner || macos-15 }}
     timeout-minutes: 60
 
     steps:
