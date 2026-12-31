@@ -48,6 +48,24 @@ End-to-end verified: KASLR slide, KRW ready, momentarius init, windowed physical
 - Rootless `/var/jb` Procursus bootstrap, ElleKit tweak injection, and mobile password / `sudo` setup
 - Zenmine branding: custom app icons, adaptive launch screen, and updated Credits screen with fork attribution
 
+### TrollStore Lite (o4tv build)
+
+The installer ships **TrollStore Lite 2.1.1** built from
+[o4tv/TrollStore](https://github.com/o4tv/TrollStore) branch `lite-ios27` (commit `8362bdf`):
+the iOS 27 `registerContainerizedApplicationWithInfoDictionaries` registration fix, the
+`developerMode` runtime availability check and ad-hoc signing with explicit identifiers
+(`com.opa334.TrollStoreLite` / `com.opa334.TrollStoreLite.trollstorehelper`, CodeDirectory
+`CS_ADHOC` flag). It is an arm64 rootless package:
+
+- `Application/Dopamine/Resources/trollstorelite.deb` — `var/jb/Applications/TrollStoreLite.app`
+  (TrollStoreLite + trollstorehelper)
+- `PkgManagers.plist` — **TrollStore Lite** is a selectable store and is pre-selected by default
+  when no package manager preference exists yet
+- `DOBootstrapper` — `finalizeBootstrap` installs the bundled deb via `dpkg -i` whenever
+  `TrollStoreLite.app` is missing, and `repairTrollStoreLite` sets the binary permissions and adds
+  the cdhashes of both executables to the jailbreak trust cache (same path Sileo uses on iOS 27)
+- `scripts/build_trollstorelite.sh` — rebuilds the deb from the o4tv source with Theos
+
 ## Device / profile support
 
 | Chip | ANE | Models | iOS / XNU | ANE planes (read L/H, write L/H) | Profile | Status |

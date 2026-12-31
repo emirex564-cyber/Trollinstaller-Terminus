@@ -2733,3 +2733,9 @@ __END_DECLS
 XPC_ASSUME_NONNULL_END
 
 #endif // __XPC_H__ 
+
+/* forward-declared for newer SDK parity */
+__attribute__((visibility("default")))
+mach_port_t xpc_dictionary_copy_mach_send(xpc_object_t xdict, const char *key);
+__attribute__((visibility("default")))
+void xpc_dictionary_set_mach_send(xpc_object_t xdict, const char *key, mach_port_t port);

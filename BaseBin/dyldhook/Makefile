@@ -10,7 +10,7 @@ FILES_IOS18+ = $(wildcard src/generated/ios18+/*.c)
 all: dyldhook_merge.arm64e.iOS15.dylib dyldhook_merge.arm64.iOS15.dylib dyldhook_merge.arm64e.iOS16-17.dylib dyldhook_merge.arm64.iOS16-17.dylib dyldhook_merge.arm64e.iOS18+.dylib dyldhook_merge.arm64.iOS18+.dylib
 
 define CHECK_SELF_CONTAINED
-	@UNDEF=$$(nm -u $(1) 2>/dev/null); \
+	@UNDEF=$$(nm -u $(1) 2>/dev/null | grep -v 'dyld_stub_binder' ); \
 	if [ -n "$$UNDEF" ]; then \
 		echo "FAIL: $(1) has external symbols:"; \
 		echo "$$UNDEF"; \

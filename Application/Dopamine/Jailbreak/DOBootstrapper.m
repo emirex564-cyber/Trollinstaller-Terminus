@@ -34,13 +34,21 @@
 #define LAUNCHCTL_BUNDLED_VERSION @"1:1.2.0"
 #define PL27_SETTINGS_BUNDLED_VERSION @"1.0.0"
 
-static NSDictionary *gBundledPackages = @{
-    @"libkrw0-dopamine" : LIBKRW_DOPAMINE_BUNDLED_VERSION,
-    @"libroot-dopamine" : LIBROOT_DOPAMINE_BUNDLED_VERSION,
-    @"dopamine-basebin-link" : BASEBIN_LINK_BUNDLED_VERSION,
-    @"launchctl" : LAUNCHCTL_BUNDLED_VERSION,
-    @"com.zenmine.pl27settings" : PL27_SETTINGS_BUNDLED_VERSION,
-};
+static NSDictionary *zenmineBundledPackages(void)
+{
+    static NSDictionary *bundledPackages = nil;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        bundledPackages = @{
+            @"libkrw0-dopamine" : LIBKRW_DOPAMINE_BUNDLED_VERSION,
+            @"libroot-dopamine" : LIBROOT_DOPAMINE_BUNDLED_VERSION,
+            @"dopamine-basebin-link" : BASEBIN_LINK_BUNDLED_VERSION,
+            @"launchctl" : LAUNCHCTL_BUNDLED_VERSION,
+            @"com.zenmine.pl27settings" : PL27_SETTINGS_BUNDLED_VERSION,
+        };
+    });
+    return bundledPackages;
+}
 
 static uid_t zm_lookup_apt_uid(void)
 {
@@ -713,7 +721,7 @@ NSString *const bootstrapErrorDomain = @"BootstrapErrorDomain";
 
 - (BOOL)shouldInstallPackage:(NSString *)identifier
 {
-    NSString *bundledVersion = gBundledPackages[identifier];
+    NSString *bundledVersion = zenmineBundledPackages()[identifier];
     if (!bundledVersion) return NO;
     
     NSString *installedVersion = [self installedVersionForPackageWithIdentifier:identifier];
@@ -840,6 +848,45 @@ NSString *const bootstrapErrorDomain = @"BootstrapErrorDomain";
     if (trustResult != 0) {
         return [NSError errorWithDomain:bootstrapErrorDomain code:BootstrapErrorCodeFailedFinalising
                                userInfo:@{NSLocalizedDescriptionKey: @"Failed trusting Sileo executable"}];
+    }
+    return nil;
+}
+
+- (NSError *)repairTrollStoreLite
+{
+    // TrollStore Lite ships as a rootless .deb (var/jb/Applications/TrollStoreLite.app).
+    // On iOS 27 SPTM only lets its ad-hoc signed binaries run after their cdhashes
+    // are in the jailbreak trust cache, so add them the same way Sileo does.
+    NSString *appPath = JBROOT_PATH(@"/Applications/TrollStoreLite.app");
+    NSFileManager *fileManager = [NSFileManager defaultManager];
+    if (![fileManager fileExistsAtPath:appPath]) return nil;
+
+    NSArray<NSString *> *executables = @[
+        [appPath stringByAppendingPathComponent:@"TrollStoreLite"],
+        [appPath stringByAppendingPathComponent:@"trollstorehelper"],
+    ];
+    for (NSString *executablePath in executables) {
+        if (![fileManager fileExistsAtPath:executablePath]) continue;
+        chown(executablePath.fileSystemRepresentation, 0, 0);
+        if (set_sileo_file_permissions(executablePath.fileSystemRepresentation, 0755) != 0) {
+            return [NSError errorWithDomain:NSPOSIXErrorDomain code:errno
+                                   userInfo:@{NSLocalizedDescriptionKey: @"Failed setting TrollStore Lite permissions"}];
+        }
+
+        cdhash_t *cdhashes = NULL;
+        uint32_t count = 0;
+        file_collect_untrusted_cdhashes_by_path(executablePath.fileSystemRepresentation, &cdhashes, &count);
+        if (count > 0 && cdhashes) {
+            int trustResult = jb_trustcache_add_cdhashes(cdhashes, count);
+            free(cdhashes);
+            if (trustResult != 0) {
+                return [NSError errorWithDomain:bootstrapErrorDomain code:BootstrapErrorCodeFailedFinalising
+                                       userInfo:@{NSLocalizedDescriptionKey:
+                                           [NSString stringWithFormat:@"Failed trusting TrollStore Lite: %d", trustResult]}];
+            }
+        } else {
+            free(cdhashes);
+        }
     }
     return nil;
 }
@@ -978,6 +1025,23 @@ NSString *const bootstrapErrorDomain = @"BootstrapErrorDomain";
         NSError *error = [self installPackageManagers];
         if (error) return error;
     }
+
+    // TrollStore Lite: always make sure the bundled store is installed, even when
+    // a package manager selection saved by an older build does not list it.
+    NSString *trollStoreLiteDeb = [[NSBundle mainBundle].bundlePath stringByAppendingPathComponent:@"trollstorelite.deb"];
+    NSString *trollStoreLiteBinary = JBROOT_PATH(@"/Applications/TrollStoreLite.app/TrollStoreLite");
+    NSFileManager *finalizeFM = [NSFileManager defaultManager];
+    if (![finalizeFM fileExistsAtPath:trollStoreLiteBinary] && [finalizeFM fileExistsAtPath:trollStoreLiteDeb]) {
+        [[DOUIManager sharedInstance] sendLog:@"Installing TrollStore Lite" debug:NO];
+        int r = [self installPackage:trollStoreLiteDeb];
+        if (r != 0) {
+            return [NSError errorWithDomain:bootstrapErrorDomain code:BootstrapErrorCodeFailedFinalising
+                                   userInfo:@{NSLocalizedDescriptionKey:
+                                       [NSString stringWithFormat:@"Failed to install TrollStore Lite: %d\n", r]}];
+        }
+    }
+    NSError *trollStoreError = [self repairTrollStoreLite];
+    if (trollStoreError) return trollStoreError;
 
     NSError *helperError = [self repairSileoRootHelper];
     if (helperError) return helperError;

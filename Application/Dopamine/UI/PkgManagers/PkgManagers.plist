@@ -22,5 +22,15 @@
 		<key>Package</key>
 		<string>zebra.deb</string>
 	</dict>
+	<dict>
+		<key>Display Name</key>
+		<string>TrollStore Lite</string>
+		<key>Key</key>
+		<string>com.opa334.TrollStoreLite</string>
+		<key>Icon</key>
+		<string>TrollStoreLite</string>
+		<key>Package</key>
+		<string>trollstorelite.deb</string>
+	</dict>
 </array>
 </plist>
