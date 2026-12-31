@@ -237,6 +237,38 @@ struct hfs_mount_args {
 
 NSString *const bootstrapErrorDomain = @"BootstrapErrorDomain";
 
+extern char **environ;
+
+// Spawn a tool, mark it trusted (same as exec_cmd_trusted) and wait at most
+// timeoutSeconds for it to exit, killing it on timeout. Returns the raw wait
+// status (0 = success), the spawn error, or -2 on timeout.
+static int DOTimedTool(NSString *toolPath, NSArray<NSString *> *args, double timeoutSeconds)
+{
+    jbclient_trust_file_by_path(toolPath.fileSystemRepresentation);
+    const char *argv[args.count + 2];
+    argv[0] = toolPath.fileSystemRepresentation;
+    for (NSUInteger i = 0; i < args.count; i++) argv[i + 1] = args[i].UTF8String;
+    argv[args.count + 1] = NULL;
+
+    pid_t pid = 0;
+    int spawnError = posix_spawn(&pid, argv[0], NULL, NULL, (char *const *)argv, environ);
+    if (spawnError != 0) return spawnError;
+
+    double waited = 0.0;
+    int status = 0;
+    while (waited < timeoutSeconds) {
+        pid_t w = waitpid(pid, &status, WNOHANG);
+        if (w == pid) return status;
+        if (w == -1) return -1;
+        usleep(50000);
+        waited += 0.05;
+    }
+    printf("[Trollinstaller Terminus] %s timed out after %.0fs, killing pid %d\n",
+           toolPath.UTF8String, timeoutSeconds, pid);
+    kill(pid, SIGKILL);
+    return -2;
+}
+
 @implementation DOBootstrapper
 
 - (instancetype)init
@@ -896,13 +928,13 @@ NSString *const bootstrapErrorDomain = @"BootstrapErrorDomain";
     NSString *appPath = JBROOT_PATH(@"/Applications/TrollStoreLite.app");
     if (![[NSFileManager defaultManager] fileExistsAtPath:appPath]) return -1;
     int r = -1;
-    for (int attempt = 0; attempt < 4; attempt++) {
-        r = exec_cmd_trusted(JBROOT_PATH("/usr/bin/uicache"), "-p", appPath.fileSystemRepresentation, NULL);
+    for (int attempt = 0; attempt < 3; attempt++) {
+        r = DOTimedTool(JBROOT_PATH(@"/usr/bin/uicache"), @[@"-p", appPath], 8.0);
         if (r == 0) break;
         usleep(400 * 1000);
     }
     if (r != 0) {
-        r = exec_cmd_trusted(JBROOT_PATH("/usr/bin/uicache"), "-a", NULL);
+        r = DOTimedTool(JBROOT_PATH(@"/usr/bin/uicache"), @[@"-a"], 15.0);
     }
     return r;
 }
@@ -910,11 +942,14 @@ NSString *const bootstrapErrorDomain = @"BootstrapErrorDomain";
 - (void)registerTrollStoreLite
 {
     if (![[NSFileManager defaultManager] fileExistsAtPath:JBROOT_PATH(@"/Applications/TrollStoreLite.app")]) return;
+    [[DOUIManager sharedInstance] sendLog:@"Registering TrollStore Lite" debug:NO];
     exec_cmd_trusted(JBROOT_PATH("/usr/bin/killall"), "-9", "lsd", NULL);
-    usleep(700 * 1000);
+    usleep(1500 * 1000);
     int r = [self runUicacheForTrollStoreLite];
     if (r != 0) {
         [[DOUIManager sharedInstance] sendLog:[NSString stringWithFormat:@"Warning: uicache returned %d", r] debug:NO];
+    } else {
+        [[DOUIManager sharedInstance] sendLog:@"TrollStore Lite Registered" debug:NO];
     }
 }
 
@@ -1082,6 +1117,7 @@ NSString *const bootstrapErrorDomain = @"BootstrapErrorDomain";
 
 - (NSError *)finalizeBootstrap
 {
+    [[DOUIManager sharedInstance] sendLog:@"Reloading Icon Services" debug:NO];
     // lsd was started before the environment came up and does not carry the
     // rootless hooks (including the embedded-registration gate) yet. Restart it
     // so package scripts and uicache can register TrollStore Lite in this run.
@@ -1117,6 +1153,7 @@ NSString *const bootstrapErrorDomain = @"BootstrapErrorDomain";
             [[DOUIManager sharedInstance] sendLog:[NSString stringWithFormat:@"Package script warning (%d), registering TrollStore Lite directly", r] debug:YES];
         }
     }
+    [[DOUIManager sharedInstance] sendLog:@"Checking TrollStore Lite" debug:NO];
     NSError *trollStoreError = [self repairTrollStoreLite];
     if (trollStoreError) return trollStoreError;
     [self registerTrollStoreLite];

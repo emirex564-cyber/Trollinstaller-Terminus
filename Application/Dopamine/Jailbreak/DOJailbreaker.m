@@ -33,6 +33,7 @@
 #import <libjailbreak/jbclient_mach.h>
 #import <libjailbreak/kcall_arm64.h>
 #import <libjailbreak/basebin_gen.h>
+#import <libjailbreak/carboncopy.h>
 #import <CoreServices/LSApplicationProxy.h>
 #import <sys/utsname.h>
 #import <sys/sysctl.h>
@@ -65,6 +66,7 @@ typedef NS_ENUM(NSInteger, JBErrorCode) {
     JBErrorCodeFailedInitProtection          = -12,
     JBErrorCodeFailedInitFakeLib             = -13,
     JBErrorCodeFailedDuplicateApps           = -14,
+    JBErrorCodeStepTimeout                   = -15,
 };
 
 // Credential hash bookkeeping.
@@ -649,6 +651,53 @@ static NSString *DOJReadFileTail(NSString *path, NSUInteger maxLen)
     return lastError ?: [self dojInjectionError:@"launchd hook injection failed" log:lastLog];
 }
 
+extern int apply_dyld_patch(NSString *dyldPath, const char *newUUIDPrefix);
+extern int merge_dyldhook(NSString *originalDyldPath, NSString *dyldhookMergeDylibPath, NSString *outPath);
+
+#define DOJ_STEP_TIMED_OUT (-777001)
+
+// Runs one blocking install step on a worker thread and stops waiting after
+// timeout seconds, rewriting the active log line with the elapsed time so the
+// screen never sits on a single line without saying anything.
+static int DOJRunStep(NSString *name, double timeout, int (^block)(void))
+{
+    [[DOUIManager sharedInstance] sendLog:name debug:NO];
+
+    __block int result = 0;
+    dispatch_semaphore_t sem = dispatch_semaphore_create(0);
+    dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_HIGH, 0), ^{
+        result = block();
+        dispatch_semaphore_signal(sem);
+    });
+
+    const int64_t timeoutMs = (int64_t)(timeout * 1000.0);
+    int64_t waitedMs = 0;
+    while (waitedMs < timeoutMs) {
+        const int64_t sliceMs = 250;
+        if (dispatch_semaphore_wait(sem, dispatch_time(DISPATCH_TIME_NOW, sliceMs * NSEC_PER_MSEC)) == 0) {
+            printf("[Trollinstaller Terminus] step '%s' done in %.2fs (result %d)\n",
+                   name.UTF8String, waitedMs / 1000.0, result);
+            return result;
+        }
+        waitedMs += sliceMs;
+        if (waitedMs % 2000 == 0) {
+            [[DOUIManager sharedInstance] sendLog:[NSString stringWithFormat:@"%@ (%llds)", name, waitedMs / 1000]
+                                            debug:NO update:YES];
+        }
+    }
+
+    printf("[Trollinstaller Terminus] step '%s' TIMED OUT after %.0fs\n", name.UTF8String, timeout);
+    [[DOUIManager sharedInstance] sendLog:[NSString stringWithFormat:@"%@ TIMED OUT after %.0fs", name, timeout]
+                                    debug:NO update:YES];
+    return DOJ_STEP_TIMED_OUT;
+}
+
+static NSError *DOJStepTimeoutError(NSString *name, double timeout, NSInteger code)
+{
+    return [NSError errorWithDomain:JBErrorDomain code:code userInfo:@{NSLocalizedDescriptionKey :
+        [NSString stringWithFormat:@"Stuck at '%@' for %.0f seconds - stopped waiting", name, timeout]}];
+}
+
 - (NSError *)applyProtection
 {
     int r = [[DOEnvironmentManager sharedManager] setPrivatePrebootProtected:YES];
@@ -660,33 +709,113 @@ static NSString *DOJReadFileTail(NSString *path, NSUInteger maxLen)
 
 - (NSError *)createFakeLib
 {
-    int r = basebin_generate(false);
+    NSString *basebinPath = JBROOT_PATH(@"/basebin");
+    NSString *genPath = [basebinPath stringByAppendingPathComponent:@"gen"];
+    NSString *fakelibPath = [basebinPath stringByAppendingPathComponent:@".fakelib"];
+    NSString *versionPath = [basebinPath stringByAppendingPathComponent:@".version"];
+
+    NSString *dopamineVersion = [NSString stringWithContentsOfFile:versionPath encoding:NSUTF8StringEncoding error:nil];
+    if (!dopamineVersion) {
+        return [NSError errorWithDomain:JBErrorDomain code:JBErrorCodeFailedInitFakeLib userInfo:@{NSLocalizedDescriptionKey : @"Creating fakelib failed: basebin version is missing"}];
+    }
+    NSString *dyldhookMergeDylibName = dyldhook_dylib_for_platform();
+    if (!dyldhookMergeDylibName) {
+        return [NSError errorWithDomain:JBErrorDomain code:JBErrorCodeFailedInitFakeLib userInfo:@{NSLocalizedDescriptionKey : @"Creating fakelib failed: no dyldhook for this platform"}];
+    }
+
+    NSString *dyldPath = @"/usr/lib/dyld";
+    NSString *dyldhookMergeDylibPath = [basebinPath stringByAppendingPathComponent:dyldhookMergeDylibName];
+    NSString *fakelibDyldPath = [fakelibPath stringByAppendingPathComponent:@"dyld"];
+    NSString *fakelibSystemHookPath = [fakelibPath stringByAppendingPathComponent:@"systemhook.dylib"];
+    NSString *targetDyldPath = [basebinPath stringByAppendingPathComponent:@"gen/dyld"];
+    NSString *targetSystemhookPath = [basebinPath stringByAppendingPathComponent:@"systemhook.dylib"];
+    NSString *dyldOrigPath = [genPath stringByAppendingPathComponent:@"dyld.orig"];
+    NSString *dyldInflightPath = [genPath stringByAppendingPathComponent:@"dyld.inflight"];
+    NSString *dyldPatchedPath = [genPath stringByAppendingPathComponent:@"dyld"];
+
+    NSFileManager *fm = [NSFileManager defaultManager];
+
+    // 1. Copy /usr/lib into .fakelib and point dyld/systemhook at the patched ones
+    int r = DOJRunStep(@"Copying System Libraries", 120.0, ^int{
+        [fm createDirectoryAtPath:genPath withIntermediateDirectories:YES attributes:nil error:nil];
+        [fm removeItemAtPath:fakelibPath error:nil];
+        [fm createDirectoryAtPath:fakelibPath withIntermediateDirectories:YES attributes:nil error:nil];
+        carbonCopy(@"/usr/lib", fakelibPath);
+        [fm removeItemAtPath:fakelibDyldPath error:nil];
+        [fm createSymbolicLinkAtPath:fakelibDyldPath withDestinationPath:targetDyldPath error:nil];
+        [fm createSymbolicLinkAtPath:fakelibSystemHookPath withDestinationPath:targetSystemhookPath error:nil];
+        carbonCopy(dyldPath, dyldOrigPath);
+        carbonCopy(dyldOrigPath, dyldInflightPath);
+        return 0;
+    });
+    if (r == DOJ_STEP_TIMED_OUT) return DOJStepTimeoutError(@"Copying System Libraries", 120.0, JBErrorCodeFailedInitFakeLib);
+
+    // 2. Patch dyld
+    r = DOJRunStep(@"Patching Dyld", 30.0, ^int{
+        NSString *dyldUUIDPrefix = [@"DOPA" stringByAppendingString:dopamineVersion];
+        return apply_dyld_patch(dyldInflightPath, dyldUUIDPrefix.UTF8String);
+    });
+    if (r == DOJ_STEP_TIMED_OUT) return DOJStepTimeoutError(@"Patching Dyld", 30.0, JBErrorCodeFailedInitFakeLib);
     if (r != 0) {
         return [NSError errorWithDomain:JBErrorDomain code:JBErrorCodeFailedInitFakeLib userInfo:@{NSLocalizedDescriptionKey : [NSString stringWithFormat:@"Creating fakelib failed with error: %d", r]}];
     }
 
-    cdhash_t *cdhashes = NULL;
-    uint32_t cdhashesCount = 0;
-    file_collect_untrusted_cdhashes_by_path(JBROOT_PATH("/basebin/.fakelib/dyld"), &cdhashes, &cdhashesCount);
-    if (cdhashesCount != 1) return [NSError errorWithDomain:JBErrorDomain code:JBErrorCodeFailedInitFakeLib userInfo:@{NSLocalizedDescriptionKey : [NSString stringWithFormat:@"Got unexpected number of cdhashes for dyld???: %d", cdhashesCount]}];
-    
-    trustcache_file_v1 *dyldTCFile = NULL;
-    r = trustcache_file_build_from_cdhashes(cdhashes, cdhashesCount, &dyldTCFile);
-    free(cdhashes);
-    if (r == 0) {
-        int r = trustcache_file_upload_with_uuid(dyldTCFile, DYLD_TRUSTCACHE_UUID);
-        if (r != 0) return [NSError errorWithDomain:JBErrorDomain code:JBErrorCodeFailedInitFakeLib userInfo:@{NSLocalizedDescriptionKey : [NSString stringWithFormat:@"Failed to upload dyld trustcache: %d", r]}];
+    // 3. Merge dyldhook into the patched dyld (spawns MachOMerger)
+    r = DOJRunStep(@"Merging DyldHook", 45.0, ^int{
+        return merge_dyldhook(dyldInflightPath, dyldhookMergeDylibPath, dyldInflightPath);
+    });
+    if (r == DOJ_STEP_TIMED_OUT) return DOJStepTimeoutError(@"Merging DyldHook", 45.0, JBErrorCodeFailedInitFakeLib);
+    if (r != 0) {
+        return [NSError errorWithDomain:JBErrorDomain code:JBErrorCodeFailedInitFakeLib userInfo:@{NSLocalizedDescriptionKey : [NSString stringWithFormat:@"Creating fakelib failed with error: %d", r]}];
+    }
+
+    // 4. Re-sign the merged dyld
+    r = DOJRunStep(@"Signing Dyld", 60.0, ^int{
+        return resign_file(dyldInflightPath, @"com.apple.dyld", YES);
+    });
+    if (r == DOJ_STEP_TIMED_OUT) return DOJStepTimeoutError(@"Signing Dyld", 60.0, JBErrorCodeFailedInitFakeLib);
+    if (r != 0) {
+        return [NSError errorWithDomain:JBErrorDomain code:JBErrorCodeFailedInitFakeLib userInfo:@{NSLocalizedDescriptionKey : [NSString stringWithFormat:@"Creating fakelib failed with error: %d", r]}];
+    }
+    [fm moveItemAtPath:dyldInflightPath toPath:dyldPatchedPath error:nil];
+
+    // 5. Trust the new dyld
+    __block int tcDetail = 0;
+    r = DOJRunStep(@"Uploading Dyld TrustCache", 20.0, ^int{
+        cdhash_t *cdhashes = NULL;
+        uint32_t cdhashesCount = 0;
+        file_collect_untrusted_cdhashes_by_path(JBROOT_PATH("/basebin/.fakelib/dyld"), &cdhashes, &cdhashesCount);
+        if (cdhashesCount != 1) {
+            tcDetail = (int)cdhashesCount;
+            free(cdhashes);
+            return 1;
+        }
+        trustcache_file_v1 *dyldTCFile = NULL;
+        int br = trustcache_file_build_from_cdhashes(cdhashes, cdhashesCount, &dyldTCFile);
+        free(cdhashes);
+        if (br != 0) return 2;
+        int ur = trustcache_file_upload_with_uuid(dyldTCFile, DYLD_TRUSTCACHE_UUID);
         free(dyldTCFile);
-    }
-    else {
-        return [NSError errorWithDomain:JBErrorDomain code:JBErrorCodeFailedInitFakeLib userInfo:@{NSLocalizedDescriptionKey : @"Failed to build dyld trustcache"}];
-    }
-    
-    r = [[DOEnvironmentManager sharedManager] setFakelibMounted:YES];
+        if (ur != 0) {
+            tcDetail = ur;
+            return 3;
+        }
+        return 0;
+    });
+    if (r == DOJ_STEP_TIMED_OUT) return DOJStepTimeoutError(@"Uploading Dyld TrustCache", 20.0, JBErrorCodeFailedInitFakeLib);
+    if (r == 1) return [NSError errorWithDomain:JBErrorDomain code:JBErrorCodeFailedInitFakeLib userInfo:@{NSLocalizedDescriptionKey : [NSString stringWithFormat:@"Got unexpected number of cdhashes for dyld???: %d", tcDetail]}];
+    if (r == 2) return [NSError errorWithDomain:JBErrorDomain code:JBErrorCodeFailedInitFakeLib userInfo:@{NSLocalizedDescriptionKey : @"Failed to build dyld trustcache"}];
+    if (r == 3) return [NSError errorWithDomain:JBErrorDomain code:JBErrorCodeFailedInitFakeLib userInfo:@{NSLocalizedDescriptionKey : [NSString stringWithFormat:@"Failed to upload dyld trustcache: %d", tcDetail]}];
+
+    // 6. Mount .fakelib over /usr/lib (spawns jbctl internal fakelib mount)
+    r = DOJRunStep(@"Mounting FakeLib", 30.0, ^int{
+        return [[DOEnvironmentManager sharedManager] setFakelibMounted:YES];
+    });
+    if (r == DOJ_STEP_TIMED_OUT) return DOJStepTimeoutError(@"Mounting FakeLib", 30.0, JBErrorCodeFailedInitFakeLib);
     if (r != 0) {
         return [NSError errorWithDomain:JBErrorDomain code:JBErrorCodeFailedInitFakeLib userInfo:@{NSLocalizedDescriptionKey : [NSString stringWithFormat:@"Mounting fakelib failed with error: %d", r]}];
     }
-    
+
     // Now that fakelib is up, we want to make systemhook inject into any binary we spawn
     setenv("DYLD_INSERT_LIBRARIES", "/usr/lib/systemhook.dylib", 1);
     return nil;
@@ -969,22 +1098,42 @@ static NSString *DOJReadFileTail(NSString *path, NSUInteger maxLen)
     }
     
     // Unsandbox iconservicesagent so that app icons can work
-    exec_cmd_trusted(JBROOT_PATH("/usr/bin/killall"), "-9", "iconservicesagent", NULL);
-    
-    *errOut = [self finalizeBootstrapIfNeeded];
+    DOJRunStep(@"Restarting Icon Services", 15.0, ^int{
+        return exec_cmd_trusted(JBROOT_PATH("/usr/bin/killall"), "-9", "iconservicesagent", NULL);
+    });
+
+    __block NSError *finalizeError = nil;
+    int finResult = DOJRunStep(@"Preparing TrollStore Lite", 240.0, ^int{
+        finalizeError = [self finalizeBootstrapIfNeeded];
+        return finalizeError ? 1 : 0;
+    });
+    if (finResult == DOJ_STEP_TIMED_OUT) {
+        *errOut = DOJStepTimeoutError(@"Preparing TrollStore Lite", 240.0, JBErrorCodeStepTimeout);
+        [self cleanUpPostExploitation];
+        return;
+    }
+    *errOut = finalizeError;
     if (*errOut) {
         [self cleanUpPostExploitation];
         return;
     }
-    
+
     [[DOEnvironmentManager sharedManager] setIDownloadEnabled:idownloadEnabled needsUnsandbox:NO];
-    
-    [[DOUIManager sharedInstance] sendLog:DOLocalizedString(@"Checking For Duplicate Apps") debug:NO];
-    *errOut = [self ensureNoDuplicateApps];
-    if (*errOut) {
-        [self cleanUpPostExploitation];
-        *showLogs = NO;
-        return;
+
+    __block NSError *duplicateError = nil;
+    int dupResult = DOJRunStep(@"Checking For Duplicate Apps", 20.0, ^int{
+        duplicateError = [self ensureNoDuplicateApps];
+        return duplicateError ? 1 : 0;
+    });
+    if (dupResult != DOJ_STEP_TIMED_OUT) {
+        *errOut = duplicateError;
+        if (*errOut) {
+            [self cleanUpPostExploitation];
+            *showLogs = NO;
+            return;
+        }
+    } else {
+        *errOut = nil;
     }
     *errOut = [self cleanUpPostExploitation];
 

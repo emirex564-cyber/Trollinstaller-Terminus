@@ -50,6 +50,25 @@ On iOS 27 embedded app registration is gated in `lsd` and expects a flat bundle 
 
 The `lsd` restart + retry path is also applied on every bootstrap finalization, so a stale `lsd` from before the environment came up can no longer leave the package installed but unregistered (`NSOSStatusErrorDomain -54`).
 
+## Step progress and stall protection (2.1.0)
+
+The "Applying Bind Mount" phase is split into visible steps with a live timer:
+
+1. Copying System Libraries — /usr/lib → .fakelib
+2. Patching Dyld — AMFI patch + UUID tag
+3. Merging DyldHook — MachOMerger
+4. Signing Dyld — ad-hoc re-sign
+5. Uploading Dyld TrustCache — adds the new dyld cdhash
+6. Mounting FakeLib — jbctl internal fakelib mount
+7. Reloading Icon Services / Checking TrollStore Lite / Registering TrollStore Lite
+
+Every step runs on a worker thread with a hard timeout (120 s copy, 30 s patch,
+45 s merge, 60 s sign, 20 s trustcache, 30 s mount, 240 s finalize). If a step
+does not come back, the elapsed time is shown on the line and the app ends the
+attempt with an explicit "Stuck at <step> for N seconds - stopped waiting"
+error screen instead of sitting on Applying Bind Mount forever. jbctl spawns
+and uicache runs are also waited on with 20 s / 8 s bounds.
+
 ## Repository layout
 
 | Path | Purpose |

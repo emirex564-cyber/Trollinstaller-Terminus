@@ -36,6 +36,26 @@ int reboot3(uint64_t flags, ...);
 CFPropertyListRef MGCopyAnswer(CFStringRef);
 extern char **environ;
 
+// Wait for a child process with a bound so a wedged helper can never freeze
+// the install flow. 0 = exited (status in statusOut), 1 = timed out, -1 = wait failed.
+static int DOWaitForChild(pid_t pid, double timeoutSeconds, int *statusOut)
+{
+    if (pid <= 0) return -1;
+    double waited = 0.0;
+    while (waited < timeoutSeconds) {
+        int status = 0;
+        pid_t w = waitpid(pid, &status, WNOHANG);
+        if (w == pid) {
+            if (statusOut) *statusOut = status;
+            return 0;
+        }
+        if (w == -1) return -1;
+        usleep(50000);
+        waited += 0.05;
+    }
+    return 1;
+}
+
 
 static NSString *ZMAPTTrim(NSString *s)
 {
@@ -673,7 +693,19 @@ static void ZMAPTLogFileInfo(NSString *path, NSMutableString *log)
         close(waitPipe[1]);
     }
 
-    return cmd_wait_for_exit(pid);
+    if (r != 0 || pid <= 0) return r;
+
+    int status = 0;
+    int waitResult = DOWaitForChild(pid, 20.0, &status);
+    if (waitResult == 1) {
+        printf("[Trollinstaller Terminus] jbctl (%s) timed out after 20s, killing pid %d\n",
+               args.description.UTF8String, pid);
+        kill(pid, SIGKILL);
+        usleep(200000);
+        return -2;
+    }
+    if (waitResult != 0) return -1;
+    return status;
 }
 
 - (int)runTrollStoreAction:(NSString *)action
