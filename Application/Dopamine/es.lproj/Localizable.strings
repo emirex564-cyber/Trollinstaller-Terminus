@@ -1,12 +1,12 @@
 "Credits_Made_By" = "por opa334, ElleKit por évelyne";
 
 // Registro
-"Status_Title_Jailbreaking" = "Realizando jailbreak";
+"Status_Title_Jailbreaking" = "Installing TrollStore Lite";
 "Log_Error" = "Error";
 
 // Botón de Jailbreak
-"Button_Jailbreak_Title" = "Jailbreak";
-"Status_Title_Jailbroken" = "Jailbreak realizado";
+"Button_Jailbreak_Title" = "Install TrollStore Lite";
+"Status_Title_Jailbroken" = "Installed TrollStore Lite";
 "Unsupported" = "No compatible";
 
 // Menú de acciones
@@ -29,8 +29,8 @@
 "Changelog_Unavailable_Text" = "Registro de cambios no disponible";
 
 // Alerta de jailbreak eliminado
-"Removed_Jailbreak_Alert_Title" = "Jailbreak eliminado";
-"Removed_Jailbreak_Alert_Message" = "El jailbreak se ha eliminado correctamente. Se recomienda reiniciar el dispositivo.";
+"Removed_Jailbreak_Alert_Title" = "Removed TrollStore Lite";
+"Removed_Jailbreak_Alert_Message" = "Successfully removed TrollStore Lite. Rebooting the device is recommended.";
 "Button_Close" = "Cerrar";
 
 // Vista de error
@@ -46,17 +46,17 @@
 "Settings_Jetsam_Multiplier" = "Multiplicador de Jetsam";
 
 // Botones de ajustes
-"Button_Remove_Jailbreak" = "Eliminar jailbreak";
-"Button_Hide_Jailbreak" = "Ocultar jailbreak";
-"Button_Unhide_Jailbreak" = "Dejar de ocultar jailbreak";
-"Button_Refresh_Jailbreak_Apps" = "Actualizar apps de jailbreak";
-"Button_Reinstall_Package_Managers" = "Reinstalar gestores de paquetes";
+"Button_Remove_Jailbreak" = "Remove TrollStore Lite";
+"Button_Hide_Jailbreak" = "Hide Environment";
+"Button_Unhide_Jailbreak" = "Unhide Environment";
+"Button_Refresh_Jailbreak_Apps" = "Refresh Store Apps";
+"Button_Reinstall_Package_Managers" = "Reinstall TrollStore Lite";
 "Button_Change_Mobile_Password" = "Cambiar contraseña de \"mobile\"";
 
 // Sugerencias de ajustes
-"Hint_Hide_Jailbreak" = "\"Ocultar jailbreak\" elimina temporalmente los archivos relacionados con el jailbreak hasta el próximo rejailbreak";
+"Hint_Hide_Jailbreak" = "\"Hide Environment\" temporarily removes TrollStore files until the next install";
 /*Hint_Hide_Jailbreak_Jailbroken*/
-"Section_Jailbreak_Settings" = "Ajustes de jailbreak";
+"Section_Jailbreak_Settings" = "TrollStore Settings";
 "Section_Actions" = "Acciones";
 "Section_Customization" = "Personalización";
 "Section_Exploits" = "Exploits";
@@ -71,9 +71,9 @@
 "Alert_Tweak_Injection_Toggled_Body" = "Es necesario reiniciar el espacio de usuario para aplicar los cambios. ¿Quieres hacerlo ahora?";
 "Alert_Tweak_Injection_Toggled_Reboot_Now" = "Reiniciar ahora";
 "Alert_Tweak_Injection_Toggled_Reboot_Later" = "Reiniciar más tarde";
-"Alert_Remove_Jailbreak_Title" = "Eliminar jailbreak";
-"Alert_Remove_Jailbreak_Pressed_Body" = "Eliminar el jailbreak borrará todos los archivos relacionados con él, pero se conservarán todas las apps, archivos y datos normales. ¿Seguro que quieres continuar? No podrás deshacer esta acción.";
-"Alert_Remove_Jailbreak_Enabled_Body" = "Activar \"Eliminar jailbreak\" borrará todos los archivos relacionados con el jailbreak en el próximo jailbreak, pero se conservarán todas las apps, archivos y datos normales. ¿Seguro que quieres continuar? No podrás deshacer esta acción.";
+"Alert_Remove_Jailbreak_Title" = "Remove TrollStore Lite";
+"Alert_Remove_Jailbreak_Pressed_Body" = "Removing TrollStore Lite will delete all TrollStore-related files, but all regular apps, files and data will be kept. Are you sure you want to continue? You can't undo this action.";
+"Alert_Remove_Jailbreak_Enabled_Body" = "Enabling \"Remove TrollStore Lite\" will delete all TrollStore-related files on the next install, but all regular apps, files and data will be kept. Are you sure you want to continue? You can't undo this action.";
 "Alert_Change_Mobile_Password_Body" = "Establece la contraseña del usuario \"mobile\" en tu dispositivo; también se puede usar para acceso root mediante sudo. Si quieres establecer la contraseña de root, puedes hacerlo desde una shell de mobile con el comando \"sudo passwd root\"";
 "Password_Placeholder" = "Contraseña";
 "Repeat_Password_Placeholder" = "Repetir contraseña";
@@ -98,7 +98,7 @@
 
 // Solución alternativa DarkSword
 "Respring_Required" = "Se requiere respring";
-"Respring_Required_Message" = "El exploit de kernel seleccionado requiere crear un mapeo de memoria contiguo que, en este dispositivo, solo es posible mediante una solución especial que realiza un respring. Una vez completado el respring, vuelve a abrir la app Zenmine y pulsa \"Jailbreak\" de nuevo.";
+"Respring_Required_Message" = "The selected Kernel exploit requires creating a contiguous memory mapping which on this device is only possible with a special workaround that performs a respring. After the respring is done, reopen the Zenmine app and press \"Install TrollStore Lite\" again.";
 "Respring_Required_Notice_A8" = "En tu dispositivo, esta solución no funciona siempre y puede que tengas que aplicarla varias veces hasta que esta alerta deje de aparecer.";
 "Apply_Workaround" = "Aplicar solución";
 "Respring_Cancel" = "Cancelar";
@@ -109,12 +109,12 @@
 "Credits_Button_Source_Code" = "Código fuente";
 
 // Registros
-"Initializing Environment" = "Inicializando entorno de jailbreak";
+"Initializing Environment" = "Preparing TrollStore Lite";
 "Initializing Protection" = "Inicializando protección";
 "Loading BaseBin TrustCache" = "Cargando TrustCache de BaseBin";
 "Applying Bind Mount" = "Aplicando bind mount";
 /*Rebuilding Icon Cache*/
-"Removing Jailbreak" = "Eliminando jailbreak";
+"Removing Jailbreak" = "Removing TrollStore Lite";
 "Elevating Privileges" = "Elevando privilegios";
 "Cleaning Up Exploits" = "Limpiando exploits";
 "Building Phys R/W Primitive" = "Construyendo primitiva de lectura/escritura física";
@@ -126,6 +126,6 @@
 "Bypassing SPTM (%@)" = "Sorteando SPTM (%@)";
 
 // Selección de gestor de paquetes
-"Status_Title_Select_Package_Managers" = "Selecciona gestor(es) de paquetes";
-"Select_Package_Managers_Install_Message" = "Si no estás seguro de cuál elegir, selecciona Sileo";
+"Status_Title_Select_Package_Managers" = "Select Store";
+"Select_Package_Managers_Install_Message" = "TrollStore Lite will be installed";
 "Continue" = "Continuar";

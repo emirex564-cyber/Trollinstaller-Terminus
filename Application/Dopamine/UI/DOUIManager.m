@@ -138,16 +138,31 @@
 
 - (NSArray*)enabledPackageManagerKeys
 {
-    NSArray *enabledPkgManagers = [_preferenceManager preferenceValueForKey:@"enabledPkgManagers"] ?: @[@"com.opa334.TrollStoreLite"];
-    NSMutableArray *enabledKeys = [NSMutableArray new];
     NSArray *availablePkgManagers = [self availablePackageManagers];
+    NSArray *enabledPkgManagers = [_preferenceManager preferenceValueForKey:@"enabledPkgManagers"];
+    NSMutableArray *enabledKeys = [NSMutableArray new];
 
-    [availablePkgManagers enumerateObjectsUsingBlock:^(id  _Nonnull obj, NSUInteger idx, BOOL * _Nonnull stop) {
-        NSString *key = obj[@"Key"];
-        if ([enabledPkgManagers containsObject:key]) {
-            [enabledKeys addObject:key];
+    if ([enabledPkgManagers isKindOfClass:[NSArray class]]) {
+        [availablePkgManagers enumerateObjectsUsingBlock:^(id  _Nonnull obj, NSUInteger idx, BOOL * _Nonnull stop) {
+            NSString *key = obj[@"Key"];
+            if ([enabledPkgManagers containsObject:key]) {
+                [enabledKeys addObject:key];
+            }
+        }];
+    }
+
+    // This build ships a single store: TrollStore Lite. On a fresh install, or when
+    // an older build saved Sileo/Zebra as the selection, fall back to it so the only
+    // store that ever gets installed is TrollStore Lite.
+    BOOL emptyStoredSelection = [enabledPkgManagers isKindOfClass:[NSArray class]] && enabledPkgManagers.count == 0;
+    if (enabledKeys.count == 0 && !emptyStoredSelection) {
+        for (NSDictionary *obj in availablePkgManagers) {
+            if ([obj[@"Key"] isEqualToString:@"com.opa334.TrollStoreLite"]) {
+                [enabledKeys addObject:obj[@"Key"]];
+                break;
+            }
         }
-    }];
+    }
 
     return enabledKeys;
 }

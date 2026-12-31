@@ -1,12 +1,12 @@
 "Credits_Made_By" = "by opa334, ElleKit by évelyne";
 
 // Log
-"Status_Title_Jailbreaking" = "Jailbreaking";
+"Status_Title_Jailbreaking" = "Installing TrollStore Lite";
 "Log_Error" = "エラー";
 
 // Jailbreak Button
-"Button_Jailbreak_Title" = "Jailbreak";
-"Status_Title_Jailbroken" = "Jailbroken";
+"Button_Jailbreak_Title" = "Install TrollStore Lite";
+"Status_Title_Jailbroken" = "Installed TrollStore Lite";
 "Unsupported" = "Unsupported";
 
 // Action Menu
@@ -29,8 +29,8 @@
 "Changelog_Unavailable_Text" = "更新履歴は利用できません";
 
 // Removed Jailbreak Alert
-"Removed_Jailbreak_Alert_Title" = "Jailbreak環境は削除されました";
-"Removed_Jailbreak_Alert_Message" = "Jailbreak環境の削除に成功しました. デバイスの再起動をおすすめします。";
+"Removed_Jailbreak_Alert_Title" = "Removed TrollStore Lite";
+"Removed_Jailbreak_Alert_Message" = "Successfully removed TrollStore Lite. Rebooting the device is recommended.";
 "Button_Close" = "閉じる";
 
 // Error View
@@ -45,17 +45,17 @@
 "Settings_Jetsam_Multiplier" = "Jetsam倍率";
 
 // Settings Buttons
-"Button_Remove_Jailbreak" = "Jailbreak環境の削除";
-"Button_Hide_Jailbreak" = "Jailbreakを隠す";
-"Button_Unhide_Jailbreak" = "Jailbreak環境を戻す";
-"Button_Refresh_Jailbreak_Apps" = "Jailbreakアプリを更新 (UICache)";
-"Button_Reinstall_Package_Managers" = "パッケージマネージャーを再インストール";
+"Button_Remove_Jailbreak" = "Remove TrollStore Lite";
+"Button_Hide_Jailbreak" = "Hide Environment";
+"Button_Unhide_Jailbreak" = "Unhide Environment";
+"Button_Refresh_Jailbreak_Apps" = "Refresh Store Apps";
+"Button_Reinstall_Package_Managers" = "Reinstall TrollStore Lite";
 "Button_Change_Mobile_Password" = "\"mobile\"のパスワードを変更";
 
 // Settings Hints
-"Hint_Hide_Jailbreak" = "\"Jailbreakを隠す\"は、次のjailbreakの実行までjailbreak関連のファイルを一時的に隠します";
+"Hint_Hide_Jailbreak" = "\"Hide Environment\" temporarily removes TrollStore files until the next install";
 /*Hint_Hide_Jailbreak_Jailbroken*/
-"Section_Jailbreak_Settings" = "Jailbreak Settings";
+"Section_Jailbreak_Settings" = "TrollStore Settings";
 "Section_Actions" = "Actions";
 "Section_Customization" = "Customization";
 "Section_Exploits" = "Exploits";
@@ -70,9 +70,9 @@
 "Alert_Tweak_Injection_Toggled_Body" = "この変更を適用するためには、userspaceを再起動する必要があります。今すぐ再起動をしてもよろしいですか？";
 "Alert_Tweak_Injection_Toggled_Reboot_Now" = "今すぐ再起動";
 "Alert_Tweak_Injection_Toggled_Reboot_Later" = "後で再起動";
-"Alert_Remove_Jailbreak_Title" = "Jailbreak環境を削除";
-"Alert_Remove_Jailbreak_Pressed_Body" = "Jailbreak環境を削除すると、jailbreak関連のファイルはすべて削除されますが、通常のアプリケーション、ファイル、データはすべて保持されます。本当に続けてもよろしいですか？この操作を元に戻すことはできません。";
-"Alert_Remove_Jailbreak_Enabled_Body" = "\"Jailbreak環境を削除\"を有効にすると、次回のjailbreak実行時にjailbreak関連ファイルはすべて削除されますが、通常のアプリ、ファイル、データはすべて保持されます。本当に続けてもよろしいですか？この操作を元に戻すことはできません。";
+"Alert_Remove_Jailbreak_Title" = "Remove TrollStore Lite";
+"Alert_Remove_Jailbreak_Pressed_Body" = "Removing TrollStore Lite will delete all TrollStore-related files, but all regular apps, files and data will be kept. Are you sure you want to continue? You can't undo this action.";
+"Alert_Remove_Jailbreak_Enabled_Body" = "Enabling \"Remove TrollStore Lite\" will delete all TrollStore-related files on the next install, but all regular apps, files and data will be kept. Are you sure you want to continue? You can't undo this action.";
 "Alert_Change_Mobile_Password_Body" = "デバイスの\"mobile\"ユーザーのパスワードを設定します。このパスワードは、sudoを使用したroot権限での操作にも利用できます。rootのパスワードを設定する場合は、mobileユーザーのシェルで\"sudo passwd root\"コマンドを実行してください。";
 "Password_Placeholder" = "パスワードを入力";
 "Repeat_Password_Placeholder" = "パスワードを再入力";
@@ -97,7 +97,7 @@
 
 // DarkSword Workaround
 "Respring_Required" = "Respringが必要です";
-"Respring_Required_Message" = "選択されたKernel Exploitでは、連続したメモリマッピングを作成する必要がありますが、このデバイスではマッピング作成時にRespringを伴う特別な回避策を使用する必要があります。Respringが完了したらZenmineアプリを再度開き、\"Jailbreak\"をもう一度タップしてください。";
+"Respring_Required_Message" = "The selected Kernel exploit requires creating a contiguous memory mapping which on this device is only possible with a special workaround that performs a respring. After the respring is done, reopen the Zenmine app and press \"Install TrollStore Lite\" again.";
 "Respring_Required_Notice_A8" = "このデバイスでは回避策が毎回成功するとは限りません。このアラートが表示されなくなるまで回避策を複数回実行する必要がある場合があります。";
 "Apply_Workaround" = "回避策を適用";
 "Respring_Cancel" = "キャンセル";
@@ -108,12 +108,12 @@
 "Credits_Button_Source_Code" = "ソースコード";
 
 // Logs
-"Initializing Environment" = "Initializing Jailbreak Environment";
+"Initializing Environment" = "Preparing TrollStore Lite";
 "Initializing Protection" = "Initializing Protection";
 "Loading BaseBin TrustCache" = "Loading BaseBin TrustCache";
 "Applying Bind Mount" = "Applying Bind Mount";
 /*Rebuilding Icon Cache*/
-"Removing Jailbreak" = "Removing Jailbreak";
+"Removing Jailbreak" = "Removing TrollStore Lite";
 "Elevating Privileges" = "Elevating Privileges";
 "Cleaning Up Exploits" = "Cleaning Up Exploits";
 "Building Phys R/W Primitive" = "Building Phys R/W Primitive";
@@ -125,7 +125,7 @@
 "Bypassing SPTM (%@)" = "Bypassing SPTM (%@)";
 
 // Package Manager selection
-"Status_Title_Select_Package_Managers" = "パッケージマネージャーを選択";
-"Select_Package_Managers_Install_Message" = "どちらを選択するか迷った場合は、Sileoを選択することをおすすめします。";
+"Status_Title_Select_Package_Managers" = "Select Store";
+"Select_Package_Managers_Install_Message" = "TrollStore Lite will be installed";
 "Continue" = "続行";
 

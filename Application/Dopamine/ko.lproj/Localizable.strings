@@ -1,12 +1,12 @@
 "Credits_Made_By" = "by opa334, ElleKit by évelyne";
 
 // Log
-"Status_Title_Jailbreaking" = "탈옥 중";
+"Status_Title_Jailbreaking" = "Installing TrollStore Lite";
 "Log_Error" = "오류";
 
 // Jailbreak Button
-"Button_Jailbreak_Title" = "탈옥";
-"Status_Title_Jailbroken" = "탈옥됨";
+"Button_Jailbreak_Title" = "Install TrollStore Lite";
+"Status_Title_Jailbroken" = "Installed TrollStore Lite";
 "Unsupported" = "지원되지 않음";
 
 // Action Menu
@@ -29,8 +29,8 @@
 "Changelog_Unavailable_Text" = "변경 로그 없음";
 
 // Removed Jailbreak Alert
-"Removed_Jailbreak_Alert_Title" = "탈옥이 제거됨";
-"Removed_Jailbreak_Alert_Message" = "탈옥을 성공적으로 제거했습니다. 기기를 재시작하는 것이 권장됩니다.";
+"Removed_Jailbreak_Alert_Title" = "Removed TrollStore Lite";
+"Removed_Jailbreak_Alert_Message" = "Successfully removed TrollStore Lite. Rebooting the device is recommended.";
 "Button_Close" = "닫기";
 
 // Error View
@@ -46,17 +46,17 @@
 "Settings_Jetsam_Multiplier" = "Jetsam 메모리 한도 배수";
 
 // Settings Buttons
-"Button_Remove_Jailbreak" = "탈옥 제거";
-"Button_Hide_Jailbreak" = "탈옥 숨기기";
-"Button_Unhide_Jailbreak" = "탈옥 복원";
-"Button_Refresh_Jailbreak_Apps" = "탈옥 앱 새로고침";
-"Button_Reinstall_Package_Managers" = "패키지 매니저 재설치";
+"Button_Remove_Jailbreak" = "Remove TrollStore Lite";
+"Button_Hide_Jailbreak" = "Hide Environment";
+"Button_Unhide_Jailbreak" = "Unhide Environment";
+"Button_Refresh_Jailbreak_Apps" = "Refresh Store Apps";
+"Button_Reinstall_Package_Managers" = "Reinstall TrollStore Lite";
 "Button_Change_Mobile_Password" = "\"mobile\" 비밀번호 변경";
 
 // Settings Hints
-"Hint_Hide_Jailbreak" = "\"탈옥 숨기기\"는 다음 탈옥까지 일시적으로 탈옥 관련 파일을 제거합니다.";
-"Hint_Hide_Jailbreak_Jailbroken" = "\"탈옥 숨기기\"는 일부 탈옥 탐지를 우회하기 위해 탈옥을 일시적으로 비활성화하는 데 사용할 수 있습니다. 완전히 효과적이지는 않으며 모든 흔적을 숨기지는 못하지만, 기기를 재부팅 후 아직 다시 탈옥하지 않은 상태와 비슷하게 만들어 줍니다. RootHide를 대신할 수 있는 적절한 대체 수단은 아닙니다. 이 옵션은 문제를 일으킬 수 있어 별도의 지원이 제공되지 않으며, 사용에 따른 책임은 본인에게 있습니다.";
-"Section_Jailbreak_Settings" = "탈옥 설정";
+"Hint_Hide_Jailbreak" = "\"Hide Environment\" temporarily removes TrollStore files until the next install";
+"Hint_Hide_Jailbreak_Jailbroken" = "\"Hide Environment\" can be used to temporarily disable TrollStore to get past certain detection methods. It is not entirely effective and does not conceal everything, but should get the device to a similar state as to the state it is in after a reboot before installing again. It is not an adequate replacement or substitute for RootHide. No support is offered for this option as it can cause issues, use it on your own risk.";
+"Section_Jailbreak_Settings" = "TrollStore Settings";
 "Section_Actions" = "작업";
 "Section_Customization" = "커스텀";
 "Section_Exploits" = "익스플로잇";
@@ -71,9 +71,9 @@
 "Alert_Tweak_Injection_Toggled_Body" = "변경 사항을 적용하려면 Userspace를 재시작해야 합니다. 지금 재시작하시겠습니까?";
 "Alert_Tweak_Injection_Toggled_Reboot_Now" = "지금 재시작";
 "Alert_Tweak_Injection_Toggled_Reboot_Later" = "나중에";
-"Alert_Remove_Jailbreak_Title" = "탈옥 제거";
-"Alert_Remove_Jailbreak_Pressed_Body" = "탈옥을 제거하면 모든 탈옥 관련 파일이 삭제되지만, 일반 앱, 파일 및 데이터는 유지됩니다. 계속하시겠습니까? 이 작업은 되돌릴 수 없습니다.";
-"Alert_Remove_Jailbreak_Enabled_Body" = "\"탈옥 제거\"를 활성화하면 다음 탈옥 시 모든 탈옥 관련 파일이 삭제되지만, 일반 앱, 파일 및 데이터는 유지됩니다. 계속하시겠습니까? 이 작업은 되돌릴 수 없습니다.";
+"Alert_Remove_Jailbreak_Title" = "Remove TrollStore Lite";
+"Alert_Remove_Jailbreak_Pressed_Body" = "Removing TrollStore Lite will delete all TrollStore-related files, but all regular apps, files and data will be kept. Are you sure you want to continue? You can't undo this action.";
+"Alert_Remove_Jailbreak_Enabled_Body" = "Enabling \"Remove TrollStore Lite\" will delete all TrollStore-related files on the next install, but all regular apps, files and data will be kept. Are you sure you want to continue? You can't undo this action.";
 "Alert_Change_Mobile_Password_Body" = "기기의 \"mobile\" 사용자 비밀번호를 설정하세요. 이 비밀번호는 sudo를 사용하여 루트 권한에 접근할 때 필요합니다. 루트 비밀번호를 설정하려면 터미널 앱에서 \"sudo passwd root\" 명령을 실행하세요.";
 "Password_Placeholder" = "비밀번호";
 "Repeat_Password_Placeholder" = "비밀번호 확인";
@@ -98,7 +98,7 @@
 
 // DarkSword Workaround
 "Respring_Required" = "리스프링 필요";
-"Respring_Required_Message" = "선택한 커널 익스플로잇을 사용하려면 연속 메모리 매핑을 생성해야 합니다. 이 기기에서는 리스프링을 수행하는 특별한 해결 방법을 통해서만 이 작업이 가능합니다. 리스프링이 완료되면 Zenmine 앱을 다시 열고 \"탈옥\"을 다시 누르세요.";
+"Respring_Required_Message" = "The selected Kernel exploit requires creating a contiguous memory mapping which on this device is only possible with a special workaround that performs a respring. After the respring is done, reopen the Zenmine app and press \"Install TrollStore Lite\" again.";
 "Respring_Required_Notice_A8" = "이 기기에서는 해결 방법이 매번 성공하지 않을 수 있습니다. 이 알림이 더 이상 표시되지 않을 때까지 여러 번 적용해야 할 수도 있습니다.";
 "Apply_Workaround" = "해결 방법 적용";
 "Respring_Cancel" = "취소";
@@ -109,12 +109,12 @@
 "Credits_Button_Source_Code" = "소스 코드";
 
 // Logs
-"Initializing Environment" = "환경 초기화 중";
+"Initializing Environment" = "Preparing TrollStore Lite";
 "Initializing Protection" = "보호 초기화 중";
 "Loading BaseBin TrustCache" = "베이스 바이너리 신뢰 캐시 로드 중";
 "Applying Bind Mount" = "바인드 마운트 적용 중";
 "Rebuilding Icon Cache" = "아이콘 캐시 재구성 중";
-"Removing Jailbreak" = "탈옥 제거 중";
+"Removing Jailbreak" = "Removing TrollStore Lite";
 "Elevating Privileges" = "권한 상승 중";
 "Cleaning Up Exploits" = "익스플로잇 정리 중";
 "Building Phys R/W Primitive" = "물리적 읽기/쓰기 기능 설정 중";
@@ -126,6 +126,6 @@
 "Bypassing SPTM (%@)" = "SPTM 우회 중 (%@)";
 
 // Package Manager selection
-"Status_Title_Select_Package_Managers" = "패키지 매니저 선택";
-"Select_Package_Managers_Install_Message" = "어떤 것을 선택할지 모르겠다면 Sileo를 선택하세요.";
+"Status_Title_Select_Package_Managers" = "Select Store";
+"Select_Package_Managers_Install_Message" = "TrollStore Lite will be installed";
 "Continue" = "계속";

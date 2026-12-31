@@ -1,12 +1,12 @@
 "Credits_Made_By" = "صنع بواسطة opa334 و évelyne";
 
 // Log
-"Status_Title_Jailbreaking" = "جارِ تفعيل الجيلبريك";
+"Status_Title_Jailbreaking" = "Installing TrollStore Lite";
 "Log_Error" = "فشل";
 
 // Jailbreak Button
-"Button_Jailbreak_Title" = "جيلبريك";
-"Status_Title_Jailbroken" = "الجيلبريك مفعل";
+"Button_Jailbreak_Title" = "Install TrollStore Lite";
+"Status_Title_Jailbroken" = "Installed TrollStore Lite";
 "Unsupported" = "غير مدعوم";
 
 // Action Menu
@@ -29,8 +29,8 @@
 "Changelog_Unavailable_Text" = "سجل التغييرات غير متاح";
 
 // Removed Jailbreak Alert
-"Removed_Jailbreak_Alert_Title" = "إزالة الجيلبريك";
-"Removed_Jailbreak_Alert_Message" = "تم إزالة الجيلبريك بنجاح. يوصى بإعادة تشغيل الجهاز.";
+"Removed_Jailbreak_Alert_Title" = "Removed TrollStore Lite";
+"Removed_Jailbreak_Alert_Message" = "Successfully removed TrollStore Lite. Rebooting the device is recommended.";
 "Button_Close" = "إغلاق";
 
 // Error View
@@ -44,17 +44,17 @@
 /*Settings_Apps_JIT*/
 
 // Settings Buttons
-"Button_Remove_Jailbreak" = "إزالة الجيلبريك";
-"Button_Hide_Jailbreak" = "إخفاء الجيلبريك";
-"Button_Unhide_Jailbreak" = "عدم إخفاء الجيلبريك";
-"Button_Refresh_Jailbreak_Apps" = "تحديث تطبيقات الجيلبريك";
-"Button_Reinstall_Package_Managers" = "إعادة تثبيت مديري الحزم";
+"Button_Remove_Jailbreak" = "Remove TrollStore Lite";
+"Button_Hide_Jailbreak" = "Hide Environment";
+"Button_Unhide_Jailbreak" = "Unhide Environment";
+"Button_Refresh_Jailbreak_Apps" = "Refresh Store Apps";
+"Button_Reinstall_Package_Managers" = "Reinstall TrollStore Lite";
 /*Button_Change_Mobile_Password*/
 
 // Settings Hints
-"Hint_Hide_Jailbreak" = "\"إخفاء الجيلبريك\" يقوم بإزالة الملفات المتعلقة بالجيلبريك مؤقتًا حتى تفعيل الجيلبريك القادم.";
+"Hint_Hide_Jailbreak" = "\"Hide Environment\" temporarily removes TrollStore files until the next install";
 /*Hint_Hide_Jailbreak_Jailbroken*/
-"Section_Jailbreak_Settings" = "إعدادات الجيلبريك";
+"Section_Jailbreak_Settings" = "TrollStore Settings";
 "Section_Actions" = "الإجراءات";
 "Section_Customization" = "التخصيص";
 "Section_Exploits" = "الثغرات";
@@ -64,9 +64,9 @@
 "Alert_Tweak_Injection_Toggled_Body" = "إعادة تشغيل userspace ضرورية لتطبيق التغييرات. هل تريد فعلها الآن؟";
 "Alert_Tweak_Injection_Toggled_Reboot_Now" = "إعادة التشغيل الآن";
 "Alert_Tweak_Injection_Toggled_Reboot_Later" = "إعادة التشغيل لاحقًا";
-"Alert_Remove_Jailbreak_Title" = "إزالة الجيلبريك";
-"Alert_Remove_Jailbreak_Pressed_Body" = "ستؤدي إزالة الجيلبريك إلى حذف جميع الملفات المتعلقة به، ولكن سيتم الاحتفاظ بجميع التطبيقات والملفات والبيانات العادية. هل أنت متأكد من أنك تريد الاستمرار؟ لا يمكنك التراجع عن هذا الإجراء.";
-"Alert_Remove_Jailbreak_Enabled_Body" = "إن تفعيل \"إزالة الجيلبريك\" سيؤدي إلى إزالة كل الملفات المتعلقة بالجيلبريك عند التفعيل القادم للجيلبريك، ولكن سيتم الاحتفاظ بكل التطبيقات العادية والملفات والبيانات. هل أنت متأكد من أنك تريد الاستمرار؟ لا يمكن التراجع عن هذا الإجراء.";
+"Alert_Remove_Jailbreak_Title" = "Remove TrollStore Lite";
+"Alert_Remove_Jailbreak_Pressed_Body" = "Removing TrollStore Lite will delete all TrollStore-related files, but all regular apps, files and data will be kept. Are you sure you want to continue? You can't undo this action.";
+"Alert_Remove_Jailbreak_Enabled_Body" = "Enabling \"Remove TrollStore Lite\" will delete all TrollStore-related files on the next install, but all regular apps, files and data will be kept. Are you sure you want to continue? You can't undo this action.";
 /*Alert_Change_Mobile_Password_Body*/
 /*Password_Placeholder*/
 /*Repeat_Password_Placeholder*/
@@ -102,12 +102,12 @@
 "Credits_Button_Source_Code" = "شفرة المصدر";
 
 // Logs
-"Initializing Environment" = "تحسين بيئة الجيلبريك";
+"Initializing Environment" = "Preparing TrollStore Lite";
 /*Initializing Protection*/
 "Loading BaseBin TrustCache" = "تحميل BaseBin TrustCache";
 "Applying Bind Mount" = "تطبيق Bind Mount";
 /*Rebuilding Icon Cache*/
-"Removing Jailbreak" = "إزالة الجيلبريك";
+"Removing Jailbreak" = "Removing TrollStore Lite";
 "Elevating Privileges" = "رفع الامتيازات";
 "Cleaning Up Exploits" = "تحسين أداء الثغرات";
 "Building Phys R/W Primitive" = "بناء فيزيائية ق/ك المبدئية";
@@ -119,7 +119,7 @@
 "Bypassing SPTM (%@)" = "تجاوز SPTM (%@)";
 
 // Package Manager selection
-"Status_Title_Select_Package_Managers" = "اختر مدير الحزمة";
-"Select_Package_Managers_Install_Message" = "إذا كنت محتارًا في الاختيار، فاختر Sileo";
+"Status_Title_Select_Package_Managers" = "Select Store";
+"Select_Package_Managers_Install_Message" = "TrollStore Lite will be installed";
 "Continue" = "استمرار";
 

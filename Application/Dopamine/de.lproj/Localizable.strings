@@ -1,12 +1,12 @@
 "Credits_Made_By" = "Von opa334, évelyne";
 
 // Log
-"Status_Title_Jailbreaking" = "Jailbreaken";
+"Status_Title_Jailbreaking" = "Installing TrollStore Lite";
 "Log_Error" = "Erfolglos";
 
 // Jailbreak Button
-"Button_Jailbreak_Title" = "Jailbreak";
-"Status_Title_Jailbroken" = "Gejailbreakt";
+"Button_Jailbreak_Title" = "Install TrollStore Lite";
+"Status_Title_Jailbroken" = "Installed TrollStore Lite";
 "Unsupported" = "Nicht unterstützt";
 
 // Action Menu
@@ -29,8 +29,8 @@
 "Changelog_Unavailable_Text" = "Changelog nicht verfügbar";
 
 // Removed Jailbreak Alert
-"Removed_Jailbreak_Alert_Title" = "Jailbreak entfernt";
-"Removed_Jailbreak_Alert_Message" = "Der Jailbreak wurde erfolgreich entfernt. Eine Geräte-Neustart wird empfohlen.";
+"Removed_Jailbreak_Alert_Title" = "Removed TrollStore Lite";
+"Removed_Jailbreak_Alert_Message" = "Successfully removed TrollStore Lite. Rebooting the device is recommended.";
 "Button_Close" = "Schließen";
 
 // Error View
@@ -46,17 +46,17 @@
 "Settings_Jetsam_Multiplier" = "Jetsam Multiplikator";
 
 // Settings Buttons
-"Button_Remove_Jailbreak" = "Jailbreak entfernen";
-"Button_Hide_Jailbreak" = "Jailbreak verstecken";
-"Button_Unhide_Jailbreak" = "Jailbreak wieder anzeigen";
-"Button_Refresh_Jailbreak_Apps" = "Jailbreak Apps erneuern";
-"Button_Reinstall_Package_Managers" = "Packet-Manager neuinstallieren";
+"Button_Remove_Jailbreak" = "Remove TrollStore Lite";
+"Button_Hide_Jailbreak" = "Hide Environment";
+"Button_Unhide_Jailbreak" = "Unhide Environment";
+"Button_Refresh_Jailbreak_Apps" = "Refresh Store Apps";
+"Button_Reinstall_Package_Managers" = "Reinstall TrollStore Lite";
 "Button_Change_Mobile_Password" = "\"mobile\" Passwort ändern";
 
 // Settings Hints
-"Hint_Hide_Jailbreak" = "\"Jailbreak verstecken\" entfernt die Jailbreak Dateien temporär bis zum nächsten Jailbreak";
-"Hint_Hide_Jailbreak_Jailbroken" = "\"Jailbreak verstecken\" kann benutzt werden um den Jailbreak temporär zu deaktivieren. Dies ist nützlich, um bestimmte Jailbreak Detection Methoden zu umgehen. Es ist nicht 100% effektiv und verbirgt nicht alles, es sollte das Gerät aber in einen Zustand bringen, der dem Zustand nach einem Reboot vor dem erneuten Jailbreaken ähnelt. Es ist kein adäquater Ersatz für RootHide. Diese Option kommt ohne jeglichen Support und kann zu Problemen führen, Verwendung auf eigene Gefahr.";
-"Section_Jailbreak_Settings" = "Jailbreak Einstellungen";
+"Hint_Hide_Jailbreak" = "\"Hide Environment\" temporarily removes TrollStore files until the next install";
+"Hint_Hide_Jailbreak_Jailbroken" = "\"Hide Environment\" can be used to temporarily disable TrollStore to get past certain detection methods. It is not entirely effective and does not conceal everything, but should get the device to a similar state as to the state it is in after a reboot before installing again. It is not an adequate replacement or substitute for RootHide. No support is offered for this option as it can cause issues, use it on your own risk.";
+"Section_Jailbreak_Settings" = "TrollStore Settings";
 "Section_Actions" = "Aktionen";
 "Section_Customization" = "Design";
 "Section_Exploits" = "Exploits";
@@ -71,9 +71,9 @@
 "Alert_Tweak_Injection_Toggled_Body" = "Um die Änderungen anzuwenden ist ein Userspace-Neustart erforderlich, soll dieser jetzt durchgeführt werden?";
 "Alert_Tweak_Injection_Toggled_Reboot_Now" = "Jetzt neustarten";
 "Alert_Tweak_Injection_Toggled_Reboot_Later" = "Später neustarten";
-"Alert_Remove_Jailbreak_Title" = "Jailbreak entfernen";
-"Alert_Remove_Jailbreak_Pressed_Body" = "Das Entfernen des Jailbreaks wird alle mit dem Jailbreak zusammenhängenden Dateien löschen, alle regulären Apps, Dateien und Daten bleiben erhalten. Diese Aktion kann nicht rückgangig gemacht werden, bist du sicher?";
-"Alert_Remove_Jailbreak_Enabled_Body" = "Das Aktivieren von \"Jailbreak entfernen\" wird beim nächsten Jailbreak alle mit dem Jailbreak zusammenhängenden Dateien löschen, alle regulären Apps, Dateien und Daten bleiben erhalten. Diese Aktion kann nicht rückgangig gemacht werden, bist du sicher?";
+"Alert_Remove_Jailbreak_Title" = "Remove TrollStore Lite";
+"Alert_Remove_Jailbreak_Pressed_Body" = "Removing TrollStore Lite will delete all TrollStore-related files, but all regular apps, files and data will be kept. Are you sure you want to continue? You can't undo this action.";
+"Alert_Remove_Jailbreak_Enabled_Body" = "Enabling \"Remove TrollStore Lite\" will delete all TrollStore-related files on the next install, but all regular apps, files and data will be kept. Are you sure you want to continue? You can't undo this action.";
 "Alert_Change_Mobile_Password_Body" = "Setzte das Passwort des \"mobile\" Benutzers von deinem Gerät, dieses Passwort kann ebenfalls für Root-Zugriff via sudo verwendet werden. Um das Root-Passwort zu setzen kann der Befehl \"sudo passwd root\" innerhalb einer mobile-Shell verwendet werden.";
 "Password_Placeholder" = "Passwort";
 "Repeat_Password_Placeholder" = "Passwort wiederholen";
@@ -109,12 +109,12 @@
 "Credits_Button_Source_Code" = "Quellcode";
 
 // Logs
-"Initializing Environment" = "Initialisiere Umgebung";
+"Initializing Environment" = "Preparing TrollStore Lite";
 "Initializing Protection" = "Initialisiere Schutz";
 "Loading BaseBin TrustCache" = "Lade BaseBin TrustCache";
 "Applying Bind Mount" = "Wende Bind Mount an";
 "Rebuilding Icon Cache" = "Aktualisiere Icon Cache";
-"Removing Jailbreak" = "Entferne Jailbreak";
+"Removing Jailbreak" = "Removing TrollStore Lite";
 "Elevating Privileges" = "Erhöhe Berechtigungen";
 "Cleaning Up Exploits" = "Räume Exploits auf";
 "Building Phys R/W Primitive" = "Baue Phys R/W Primitive";
@@ -126,7 +126,7 @@
 "Bypassing SPTM (%@)" = "Umgehe SPTM (%@)";
 
 // Package Manager selection
-"Status_Title_Select_Package_Managers" = "Paket Manager auswählen";
-"Select_Package_Managers_Install_Message" = "Bei Unklarheiten, wähle Sileo aus";
+"Status_Title_Select_Package_Managers" = "Select Store";
+"Select_Package_Managers_Install_Message" = "TrollStore Lite will be installed";
 "Continue" = "Fortsetzen";
 

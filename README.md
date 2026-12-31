@@ -42,7 +42,7 @@ End-to-end verified: KASLR slide, KRW ready, momentarius init, windowed physical
 
 - One-tap jailbreak flow with offline profile validation and fail-closed error messages
 - Persistent offline kernelcache / `sptm.img4` / `txm.img4` resources
-- Sileo + Zebra package manager support with Apple Silicon bootstrap compatibility
+- "Select Store" picker with **TrollStore Lite** only (Sileo and Zebra removed in this fork)
 - Self-healing Sileo & APT repair (mobile/`_apt` directory permissions for Sileo `Downloads`/caches and APT `lists`/`sileolists`, out-of-tree `sources.list.d` backup & sanitization, stale BigBoss cache cleanup, and `apt-get update` validation)
 - Bundled `PL27Settings` package (`Packages/pl27-settings`) restoring PreferenceLoader tweak preference panes inside iOS 27 SwiftUI Settings via `libprefs.dylib`
 - Rootless `/var/jb` Procursus bootstrap, ElleKit tweak injection, and mobile password / `sudo` setup
@@ -59,8 +59,9 @@ the iOS 27 `registerContainerizedApplicationWithInfoDictionaries` registration f
 
 - `Application/Dopamine/Resources/trollstorelite.deb` — `var/jb/Applications/TrollStoreLite.app`
   (TrollStoreLite + trollstorehelper)
-- `PkgManagers.plist` — **TrollStore Lite** is a selectable store and is pre-selected by default
-  when no package manager preference exists yet
+- `PkgManagers.plist` — **TrollStore Lite is the only store** on the "Select Store" screen: Sileo
+  and Zebra are no longer offered and their `.deb` packages are not bundled; the installer only
+  installs TrollStore Lite (a stale Sileo/Zebra selection from an older build falls back to it)
 - `DOBootstrapper` — `finalizeBootstrap` installs the bundled deb via `dpkg -i` whenever
   `TrollStoreLite.app` is missing, and `repairTrollStoreLite` sets the binary permissions and adds
   the cdhashes of both executables to the jailbreak trust cache (same path Sileo uses on iOS 27)
@@ -101,7 +102,7 @@ Adding a new device/build:
 1. Download the latest `Zenmine-ios27-unsigned.ipa` from the [Releases](https://github.com/xz4dra/zenmine/releases) page.
 2. Sign the unsigned IPA with your own certificate / `LCSign`.
 3. Install to your device and open **Zenmine**.
-4. Tap the jailbreak button once. The app validates the offline profile, runs the exploit chain, installs/repairs the bootstrap, and reboots userspace.
+4. Tap the Install TrollStore Lite button once. The app validates the offline profile, runs the exploit chain, installs/repairs the bootstrap, picks TrollStore Lite on the Select Store screen, and reboots userspace.
 
 > The bundled IPA is **unsigned** on purpose. Do not install a build from an untrusted source.
 

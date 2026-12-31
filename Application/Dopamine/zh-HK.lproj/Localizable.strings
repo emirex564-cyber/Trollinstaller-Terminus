@@ -1,12 +1,12 @@
 "Credits_Made_By" = "作者：opa334, évelyne";
 
 // Log
-"Status_Title_Jailbreaking" = "正在越獄";
+"Status_Title_Jailbreaking" = "Installing TrollStore Lite";
 "Log_Error" = "失敗";
 
 // Jailbreak Button
-"Button_Jailbreak_Title" = "越獄";
-"Status_Title_Jailbroken" = "已越獄";
+"Button_Jailbreak_Title" = "Install TrollStore Lite";
+"Status_Title_Jailbroken" = "Installed TrollStore Lite";
 /*Unsupported*/
 
 // Action Menu
@@ -44,15 +44,15 @@
 /*Settings_Apps_JIT*/
 
 // Settings Buttons
-"Button_Remove_Jailbreak" = "清除越獄";
-"Button_Hide_Jailbreak" = "隱藏越獄";
-"Button_Unhide_Jailbreak" = "解除隱藏越獄";
+"Button_Remove_Jailbreak" = "Remove TrollStore Lite";
+"Button_Hide_Jailbreak" = "Hide Environment";
+"Button_Unhide_Jailbreak" = "Unhide Environment";
 /*Button_Refresh_Jailbreak_Apps*/
-"Button_Reinstall_Package_Managers" = "重新安裝包管理器（越獄商店）";
+"Button_Reinstall_Package_Managers" = "Reinstall TrollStore Lite";
 /*Button_Change_Mobile_Password*/
 
 // Settings Hints
-"Hint_Hide_Jailbreak" = "「隱藏越獄」將在下次越獄前臨時移除越獄相關的文件";
+"Hint_Hide_Jailbreak" = "\"Hide Environment\" temporarily removes TrollStore files until the next install";
 /*Hint_Hide_Jailbreak_Jailbroken*/
 /*Section_Jailbreak_Settings*/
 /*Section_Actions*/
@@ -64,8 +64,8 @@
 "Alert_Tweak_Injection_Toggled_Body" = "為使變更生效需用戶空間重啟，即可執行否？";
 /*Alert_Tweak_Injection_Toggled_Reboot_Now*/
 /*Alert_Tweak_Injection_Toggled_Reboot_Later*/
-"Alert_Remove_Jailbreak_Title" = "清除越獄";
-"Alert_Remove_Jailbreak_Pressed_Body" = "清除越獄將移除所有和越獄相關的文件，但將保留普通 App、文件、數據。請注意，此操作無法撤銷。確認清除越獄嗎？";
+"Alert_Remove_Jailbreak_Title" = "Remove TrollStore Lite";
+"Alert_Remove_Jailbreak_Pressed_Body" = "Removing TrollStore Lite will delete all TrollStore-related files, but all regular apps, files and data will be kept. Are you sure you want to continue? You can't undo this action.";
 /*Alert_Remove_Jailbreak_Enabled_Body*/
 /*Alert_Change_Mobile_Password_Body*/
 /*Password_Placeholder*/
@@ -102,7 +102,7 @@
 "Credits_Button_Source_Code" = "原始碼";
 
 // Logs
-"Initializing Environment" = "初始化環境";
+"Initializing Environment" = "Preparing TrollStore Lite";
 /*Initializing Protection*/
 /*Loading BaseBin TrustCache*/
 /*Applying Bind Mount*/
@@ -119,7 +119,7 @@
 /*Bypassing SPTM (%@)*/
 
 // Package Manager selection
-"Status_Title_Select_Package_Managers" = "選定包管理器（越獄商店）";
-"Select_Package_Managers_Install_Message" = "若不確定如何選擇，請使用 Sileo";
+"Status_Title_Select_Package_Managers" = "Select Store";
+"Select_Package_Managers_Install_Message" = "TrollStore Lite will be installed";
 "Continue" = "繼續";
 

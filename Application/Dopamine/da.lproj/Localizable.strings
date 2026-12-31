@@ -1,12 +1,12 @@
 "Credits_Made_By" = "Lavet af opa334, évelyne";
 
 // Log
-"Status_Title_Jailbreaking" = "Jailbreaking";
+"Status_Title_Jailbreaking" = "Installing TrollStore Lite";
 "Log_Error" = "Mislykket";
 
 // Jailbreak Button
-"Button_Jailbreak_Title" = "Jailbreak";
-"Status_Title_Jailbroken" = "Jailbroken";
+"Button_Jailbreak_Title" = "Install TrollStore Lite";
+"Status_Title_Jailbroken" = "Installed TrollStore Lite";
 /*Unsupported*/
 
 // Action Menu
@@ -44,15 +44,15 @@
 /*Settings_Apps_JIT*/
 
 // Settings Buttons
-"Button_Remove_Jailbreak" = "Fjern Jailbreak";
-"Button_Hide_Jailbreak" = "Skjul Jailbreak";
-"Button_Unhide_Jailbreak" = "Vis Jailbreak";
+"Button_Remove_Jailbreak" = "Remove TrollStore Lite";
+"Button_Hide_Jailbreak" = "Hide Environment";
+"Button_Unhide_Jailbreak" = "Unhide Environment";
 /*Button_Refresh_Jailbreak_Apps*/
-"Button_Reinstall_Package_Managers" = "Reinstall Package Managers";
+"Button_Reinstall_Package_Managers" = "Reinstall TrollStore Lite";
 /*Button_Change_Mobile_Password*/
 
 // Settings Hints
-"Hint_Hide_Jailbreak" = "\"Skjul Jailbreak\" fjerner midlertidigt jailbreak-relaterede filer indtil næste jailbreak";
+"Hint_Hide_Jailbreak" = "\"Hide Environment\" temporarily removes TrollStore files until the next install";
 /*Hint_Hide_Jailbreak_Jailbroken*/
 /*Section_Jailbreak_Settings*/
 /*Section_Actions*/
@@ -64,8 +64,8 @@
 "Alert_Tweak_Injection_Toggled_Body" = "For at ændringerne træder i kraft, skal du genstarte Userspace. Vil du genstarte nu?";
 /*Alert_Tweak_Injection_Toggled_Reboot_Now*/
 /*Alert_Tweak_Injection_Toggled_Reboot_Later*/
-"Alert_Remove_Jailbreak_Title" = "Fjern Jailbreak";
-"Alert_Remove_Jailbreak_Pressed_Body" = "Fjernelse af jailbreak vil slette alle jailbreak-relaterede filer, men alle almindelige apps, filer og data vil blive bevaret. Er du sikker på, at du vil fortsætte? Du kan ikke fortryde denne handling.";
+"Alert_Remove_Jailbreak_Title" = "Remove TrollStore Lite";
+"Alert_Remove_Jailbreak_Pressed_Body" = "Removing TrollStore Lite will delete all TrollStore-related files, but all regular apps, files and data will be kept. Are you sure you want to continue? You can't undo this action.";
 /*Alert_Remove_Jailbreak_Enabled_Body*/
 /*Alert_Change_Mobile_Password_Body*/
 /*Password_Placeholder*/
@@ -102,7 +102,7 @@
 "Credits_Button_Source_Code" = "Kildekode";
 
 // Logs
-"Initializing Environment" = "Initialiserer miljø";
+"Initializing Environment" = "Preparing TrollStore Lite";
 /*Initializing Protection*/
 /*Loading BaseBin TrustCache*/
 /*Applying Bind Mount*/
@@ -119,7 +119,7 @@
 /*Bypassing SPTM (%@)*/
 
 // Package Manager selection
-"Status_Title_Select_Package_Managers" = "Vælg Pakkehåndteringsprogram(mer)";
-"Select_Package_Managers_Install_Message" = "If you are unsure which one to select, select Sileo";
+"Status_Title_Select_Package_Managers" = "Select Store";
+"Select_Package_Managers_Install_Message" = "TrollStore Lite will be installed";
 "Continue" = "Continue";
 

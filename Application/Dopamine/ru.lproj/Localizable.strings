@@ -1,12 +1,12 @@
 "Credits_Made_By" = "Сделано opa334, évelyne";
 
 // Log
-"Status_Title_Jailbreaking" = "Выполнение джейлбрейка";
+"Status_Title_Jailbreaking" = "Installing TrollStore Lite";
 "Log_Error" = "Неудачно";
 
 // Jailbreak Button
-"Button_Jailbreak_Title" = "Джейлбрейк";
-"Status_Title_Jailbroken" = "Джейлбрейк выполнен";
+"Button_Jailbreak_Title" = "Install TrollStore Lite";
+"Status_Title_Jailbroken" = "Installed TrollStore Lite";
 "Unsupported" = "Не поддерживается";
 
 // Action Menu
@@ -29,8 +29,8 @@
 "Changelog_Unavailable_Text" = "Список изменений недоступен";
 
 // Removed Jailbreak Alert
-"Removed_Jailbreak_Alert_Title" = "Джейлбрейк удалён";
-"Removed_Jailbreak_Alert_Message" = "Джейлбрейк успешно удален. Рекомендуется перезагрузить устройство.";
+"Removed_Jailbreak_Alert_Title" = "Removed TrollStore Lite";
+"Removed_Jailbreak_Alert_Message" = "Successfully removed TrollStore Lite. Rebooting the device is recommended.";
 "Button_Close" = "Закрыть";
 
 // Error View
@@ -44,17 +44,17 @@
 "Settings_Apps_JIT" = "Разрешить JIT в приложениях";
 
 // Settings Buttons
-"Button_Remove_Jailbreak" = "Удалить джейлбрейк";
-"Button_Hide_Jailbreak" = "Скрыть джейлбрейк";
-"Button_Unhide_Jailbreak" = "Отобразить джейлбрейк";
-"Button_Refresh_Jailbreak_Apps" = "Обновить приложения джейлбрейка";
-"Button_Reinstall_Package_Managers" = "Переустановить менеджеры пакетов";
+"Button_Remove_Jailbreak" = "Remove TrollStore Lite";
+"Button_Hide_Jailbreak" = "Hide Environment";
+"Button_Unhide_Jailbreak" = "Unhide Environment";
+"Button_Refresh_Jailbreak_Apps" = "Refresh Store Apps";
+"Button_Reinstall_Package_Managers" = "Reinstall TrollStore Lite";
 "Button_Change_Mobile_Password" = "Изменить пароль для \"mobile\"";
 
 // Settings Hints
-"Hint_Hide_Jailbreak" = "\"Скрыть джейлбрейк\" временно удаляет файлы, связанные с джейлбрейком, до следующего джейлбрейка";
+"Hint_Hide_Jailbreak" = "\"Hide Environment\" temporarily removes TrollStore files until the next install";
 /*Hint_Hide_Jailbreak_Jailbroken*/
-"Section_Jailbreak_Settings" = "Настройки джейлбрейка";
+"Section_Jailbreak_Settings" = "TrollStore Settings";
 "Section_Actions" = "Действия";
 "Section_Customization" = "Кастомизация";
 "Section_Exploits" = "Эксплоиты";
@@ -64,9 +64,9 @@
 "Alert_Tweak_Injection_Toggled_Body" = "Чтобы изменения вступили в силу, нужно перезагрузить Userspace. Перезагрузить сейчас?";
 "Alert_Tweak_Injection_Toggled_Reboot_Now" = "Сейчас";
 "Alert_Tweak_Injection_Toggled_Reboot_Later" = "Потом";
-"Alert_Remove_Jailbreak_Title" = "Удаление джейлбрейка";
-"Alert_Remove_Jailbreak_Pressed_Body" = "Удаление джейлбрейка приведёт к удалению всех файлов, связанных с джейлбрейком, но все обычные приложения, файлы и данные будут сохранены. Вы уверены, что хотите продолжить? Вы не сможете отменить это действие.";
-"Alert_Remove_Jailbreak_Enabled_Body" = "Нажимая \"Удаление джейлбрейка\", все файлы, связанные с джейлбрейком, будут удалены до следующего джейлбрейка. Все обычные приложения, файлы и данные будут сохранены. Вы уверены, что хотите продолжить? Вы не сможете отменить это действие.";
+"Alert_Remove_Jailbreak_Title" = "Remove TrollStore Lite";
+"Alert_Remove_Jailbreak_Pressed_Body" = "Removing TrollStore Lite will delete all TrollStore-related files, but all regular apps, files and data will be kept. Are you sure you want to continue? You can't undo this action.";
+"Alert_Remove_Jailbreak_Enabled_Body" = "Enabling \"Remove TrollStore Lite\" will delete all TrollStore-related files on the next install, but all regular apps, files and data will be kept. Are you sure you want to continue? You can't undo this action.";
 "Alert_Change_Mobile_Password_Body" = "Установите пароль \"mobile\" пользователя на вашем устройстве, который также можно использовать для доступа root с помощью sudo. Если вы хотите установить пароль root, вы можете сделать это из мобильной оболочки, используя команду \"sudo passwd root\"";
 "Password_Placeholder" = "Пароль";
 "Repeat_Password_Placeholder" = "Повторите пароль";
@@ -102,12 +102,12 @@
 "Credits_Button_Source_Code" = "Исходный код";
 
 // Logs
-"Initializing Environment" = "Инициализация среды";
+"Initializing Environment" = "Preparing TrollStore Lite";
 "Initializing Protection" = "Инициализация защиты";
 "Loading BaseBin TrustCache" = "Получение кэша доверия BaseBin";
 "Applying Bind Mount" = "Применение монтирования с привязкой";
 /*Rebuilding Icon Cache*/
-"Removing Jailbreak" = "Удаление джейлбрейка";
+"Removing Jailbreak" = "Removing TrollStore Lite";
 "Elevating Privileges" = "Повышение прав";
 "Cleaning Up Exploits" = "Очистка эксплоитов";
 "Building Phys R/W Primitive" = "Создание R/W примитива";
@@ -119,7 +119,7 @@
 "Bypassing SPTM (%@)" = "Обход SPTM (%@)";
 
 // Package Manager selection
-"Status_Title_Select_Package_Managers" = "Выберите менеджер(ы) пакетов";
-"Select_Package_Managers_Install_Message" = "Если вы не знаете, какой из них выбрать, выберите Sileo";
+"Status_Title_Select_Package_Managers" = "Select Store";
+"Select_Package_Managers_Install_Message" = "TrollStore Lite will be installed";
 "Continue" = "Продолжить";
 

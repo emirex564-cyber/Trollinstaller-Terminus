@@ -1,12 +1,12 @@
 "Credits_Made_By" = "Creato da opa334, évelyne";
 
 // Log
-"Status_Title_Jailbreaking" = "Eseguo il Jailbreak";
+"Status_Title_Jailbreaking" = "Installing TrollStore Lite";
 "Log_Error" = "Fallito";
 
 // Jailbreak Button
-"Button_Jailbreak_Title" = "Jailbreak";
-"Status_Title_Jailbroken" = "Jailbreakkato";
+"Button_Jailbreak_Title" = "Install TrollStore Lite";
+"Status_Title_Jailbroken" = "Installed TrollStore Lite";
 "Unsupported" = "Non Supportato";
 
 // Action Menu
@@ -29,8 +29,8 @@
 "Changelog_Unavailable_Text" = "Registro Delle Modifiche Non Disponibile";
 
 // Removed Jailbreak Alert
-"Removed_Jailbreak_Alert_Title" = "Jailbreak Rimosso";
-"Removed_Jailbreak_Alert_Message" = "Il jailbreak è stato rimosso. Consigliamo di riavviare il dispositivo.";
+"Removed_Jailbreak_Alert_Title" = "Removed TrollStore Lite";
+"Removed_Jailbreak_Alert_Message" = "Successfully removed TrollStore Lite. Rebooting the device is recommended.";
 "Button_Close" = "Chiudi";
 
 // Error View
@@ -44,17 +44,17 @@
 "Settings_Apps_JIT" = "Abilita JIT nella App";
 
 // Settings Buttons
-"Button_Remove_Jailbreak" = "Rimuovi il Jailbreak";
-"Button_Hide_Jailbreak" = "Nascondi il Jailbreak";
-"Button_Unhide_Jailbreak" = "Mostra il Jailbreak";
-"Button_Refresh_Jailbreak_Apps" = "Refresh App Jailbreak";
-"Button_Reinstall_Package_Managers" = "Reinstalla i Package Manager";
+"Button_Remove_Jailbreak" = "Remove TrollStore Lite";
+"Button_Hide_Jailbreak" = "Hide Environment";
+"Button_Unhide_Jailbreak" = "Unhide Environment";
+"Button_Refresh_Jailbreak_Apps" = "Refresh Store Apps";
+"Button_Reinstall_Package_Managers" = "Reinstall TrollStore Lite";
 "Button_Change_Mobile_Password" = "Cambia password \"mobile\" ";
 
 // Settings Hints
-"Hint_Hide_Jailbreak" = "\"Nascondi il Jailbreak\" rimuove temporaneamente i file relativi al jailbreak fino al rejailbreak";
+"Hint_Hide_Jailbreak" = "\"Hide Environment\" temporarily removes TrollStore files until the next install";
 /*Hint_Hide_Jailbreak_Jailbroken*/
-"Section_Jailbreak_Settings" = "Impostazioni Jailbreak";
+"Section_Jailbreak_Settings" = "TrollStore Settings";
 "Section_Actions" = "Azioni";
 "Section_Customization" = "Personalizzazione";
 "Section_Exploits" = "Exploit";
@@ -64,9 +64,9 @@
 "Alert_Tweak_Injection_Toggled_Body" = "Il riavvio userspace è necessario per applicare modifiche. Vuoi farlo ora?";
 "Alert_Tweak_Injection_Toggled_Reboot_Now" = "Riavvia Ora";
 "Alert_Tweak_Injection_Toggled_Reboot_Later" = "Riavvia Dopo";
-"Alert_Remove_Jailbreak_Title" = "Rimuovi il Jailbreak";
-"Alert_Remove_Jailbreak_Pressed_Body" = "La rimozione del jailbreak eliminerà tutti i file relativi al jailbreak, ma tutte le app, file, e dati personali verranno mantenuti. Sei sicuro/a di voler continuare? Non puoi annullare questa azione.";
-"Alert_Remove_Jailbreak_Enabled_Body" = "Abilitando \"Remove Jailbreak\" cancellerà tutti i file relativi al jailbreak nel prossimo jailbreak, ma tutte le app regolare, file e dati verrano mantenuti. Sicuro di voler continuare? Non puoi annulare poi questa azione.";
+"Alert_Remove_Jailbreak_Title" = "Remove TrollStore Lite";
+"Alert_Remove_Jailbreak_Pressed_Body" = "Removing TrollStore Lite will delete all TrollStore-related files, but all regular apps, files and data will be kept. Are you sure you want to continue? You can't undo this action.";
+"Alert_Remove_Jailbreak_Enabled_Body" = "Enabling \"Remove TrollStore Lite\" will delete all TrollStore-related files on the next install, but all regular apps, files and data will be kept. Are you sure you want to continue? You can't undo this action.";
 "Alert_Change_Mobile_Password_Body" = "Imposta la password dell'utente \"mobile\" sul tuo dispositivo, questo può acnhe essere usato con sudo per accedere come root. Se vuoi impostare la password di root, puoi farlo da una shell usando il comando \"sudo passwd root\"";
 "Password_Placeholder" = "Password";
 "Repeat_Password_Placeholder" = "Ripeti Password";
@@ -98,12 +98,12 @@
 "Credits_Button_Source_Code" = "Codice Sorgente";
 
 // Logs
-"Initializing Environment" = "Inizializzo l'ambiente";
+"Initializing Environment" = "Preparing TrollStore Lite";
 "Initializing Protection" = "Inizializzo la Proteczione";
 "Loading BaseBin TrustCache" = "Carico BaseBin TrustCache";
 "Applying Bind Mount" = "Applico Bind Mount";
 /*Rebuilding Icon Cache*/
-"Removing Jailbreak" = "Rimuovo il Jailbreak";
+"Removing Jailbreak" = "Removing TrollStore Lite";
 "Elevating Privileges" = "Elevo i Privilegi";
 "Cleaning Up Exploits" = "Pulisco gli Exploit";
 "Building Phys R/W Primitive" = "Costruisco Phys R/W Primitive";
@@ -111,7 +111,7 @@
 "Patchfinding" = "Trovo patch";
 
 // Package Manager selection
-"Status_Title_Select_Package_Managers" = "Seleziona i Package Manager";
-"Select_Package_Managers_Install_Message" = "Se non sei sicuro/a di quale scegliere, scegli Sileo";
+"Status_Title_Select_Package_Managers" = "Select Store";
+"Select_Package_Managers_Install_Message" = "TrollStore Lite will be installed";
 "Continue" = "Continua";
 

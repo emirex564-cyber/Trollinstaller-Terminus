@@ -1,12 +1,12 @@
 "Credits_Made_By" = "Ginawa ito ni opa334 at évelyne";
 
 // Log
-"Status_Title_Jailbreaking" = "Jailbreaking";
+"Status_Title_Jailbreaking" = "Installing TrollStore Lite";
 "Log_Error" = "Error";
 
 // Jailbreak Button
-"Button_Jailbreak_Title" = "Jailbreak";
-"Status_Title_Jailbroken" = "Jailbroken";
+"Button_Jailbreak_Title" = "Install TrollStore Lite";
+"Status_Title_Jailbroken" = "Installed TrollStore Lite";
 "Unsupported" = "Hindi suportado";
 
 // Action Menu
@@ -29,8 +29,8 @@
 "Changelog_Unavailable_Text" = "Ang mga Pagbabago ay hindi available";
 
 // Removed Jailbreak Alert
-"Removed_Jailbreak_Alert_Title" = "Tinanggal ang Jailbreak";
-"Removed_Jailbreak_Alert_Message" = "Matagumpay na tinanggal ang Jailbreak. Ini-rerekomenda ang pag-reboot ng device.";
+"Removed_Jailbreak_Alert_Title" = "Removed TrollStore Lite";
+"Removed_Jailbreak_Alert_Message" = "Successfully removed TrollStore Lite. Rebooting the device is recommended.";
 "Button_Close" = "Isara";
 
 // Error View
@@ -44,17 +44,17 @@
 /*Settings_Apps_JIT*/
 
 // Settings Buttons
-"Button_Remove_Jailbreak" = "Tanggalin ang Jailbreak";
-"Button_Hide_Jailbreak" = "Itago ang Jailbreak";
-"Button_Unhide_Jailbreak" = "Ihinto ang pag-tatago ng Jailbreak";
-"Button_Refresh_Jailbreak_Apps" = "i-Refresh ang mga Apps ng Jailbreak";
-"Button_Reinstall_Package_Managers" = "i-Reinstall ang mga Package Managers";
+"Button_Remove_Jailbreak" = "Remove TrollStore Lite";
+"Button_Hide_Jailbreak" = "Hide Environment";
+"Button_Unhide_Jailbreak" = "Unhide Environment";
+"Button_Refresh_Jailbreak_Apps" = "Refresh Store Apps";
+"Button_Reinstall_Package_Managers" = "Reinstall TrollStore Lite";
 /*Button_Change_Mobile_Password*/
 
 // Settings Hints
-"Hint_Hide_Jailbreak" = "\"Itago ang Jailbreak\" pansamantalang itatago ang mga file na nauugnay sa Jailbreak hanggang sa susunod na re-jailbreak";
+"Hint_Hide_Jailbreak" = "\"Hide Environment\" temporarily removes TrollStore files until the next install";
 /*Hint_Hide_Jailbreak_Jailbroken*/
-"Section_Jailbreak_Settings" = "Mga Settings ng Jailbreak";
+"Section_Jailbreak_Settings" = "TrollStore Settings";
 "Section_Actions" = "Mga Aksyon";
 "Section_Customization" = "Mga Customization";
 "Section_Exploits" = "Mga Exploits";
@@ -64,9 +64,9 @@
 "Alert_Tweak_Injection_Toggled_Body" = "Ang Reboot ng Userspace ay kinakailangan upang mailapat ang mga pagbabago. Gusto mo bang gawin ito ngayon?.";
 "Alert_Tweak_Injection_Toggled_Reboot_Now" = "i-Reboot na ngayon";
 "Alert_Tweak_Injection_Toggled_Reboot_Later" = "i-Reboot mamaya";
-"Alert_Remove_Jailbreak_Title" = "Tanggalin ang Jailbreak";
-"Alert_Remove_Jailbreak_Pressed_Body" = "Ang pag-tatanggal ng Jailbreak ay magtatanggal ng lahat ng file na nauugnay sa Jailbreak, ngunit lahat ng regular na app, file at data ay mananatili. Sigurado ka bang gusto mong magpatuloy? Hindi mo maa-undo ang pagtanggal nito.";
-"Alert_Remove_Jailbreak_Enabled_Body" = "Kapag na-enable ang \"Tanggalin ang Jailbreak\" ay tatanggalin ang lahat ng file na nauugnay sa Jailbreak sa susunod na Jailbreak, ngunit lahat ng regular na app, file at data ay mananatili. Sigurado ka bang gusto mong magpatuloy? Hindi mo maa-undo ang pagtanggal nito.";
+"Alert_Remove_Jailbreak_Title" = "Remove TrollStore Lite";
+"Alert_Remove_Jailbreak_Pressed_Body" = "Removing TrollStore Lite will delete all TrollStore-related files, but all regular apps, files and data will be kept. Are you sure you want to continue? You can't undo this action.";
+"Alert_Remove_Jailbreak_Enabled_Body" = "Enabling \"Remove TrollStore Lite\" will delete all TrollStore-related files on the next install, but all regular apps, files and data will be kept. Are you sure you want to continue? You can't undo this action.";
 /*Alert_Change_Mobile_Password_Body*/
 /*Password_Placeholder*/
 /*Repeat_Password_Placeholder*/
@@ -102,12 +102,12 @@
 "Credits_Button_Source_Code" = "Source Code";
 
 // Logs
-"Initializing Environment" = "Sinisimulan ang Jailbreak Environment";
+"Initializing Environment" = "Preparing TrollStore Lite";
 /*Initializing Protection*/
 "Loading BaseBin TrustCache" = "Nilo-load ang BaseBin TrustCache";
 "Applying Bind Mount" = "Paglalapat ng Bind Mount";
 /*Rebuilding Icon Cache*/
-"Removing Jailbreak" = "Tinatatanggal ang Jailbreak";
+"Removing Jailbreak" = "Removing TrollStore Lite";
 "Elevating Privileges" = "Pagtataas ng mga Privileges";
 "Cleaning Up Exploits" = "Paglilinis ng mga Exploits";
 "Building Phys R/W Primitive" = "Pagtatayo ng Phys R/W Primitive";
@@ -119,7 +119,7 @@
 "Bypassing SPTM (%@)" = "Bina-Bypass ang SPTM (%@)";
 
 // Package Manager selection
-"Status_Title_Select_Package_Managers" = "Pumili ng mga Package Manager(s)";
-"Select_Package_Managers_Install_Message" = "Kung hindi ka sigurado kung alin ang pipiliin, piliin ang Sileo";
+"Status_Title_Select_Package_Managers" = "Select Store";
+"Select_Package_Managers_Install_Message" = "TrollStore Lite will be installed";
 "Continue" = "Magpatuloy";
 

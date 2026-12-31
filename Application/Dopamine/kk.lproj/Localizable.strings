@@ -1,12 +1,12 @@
 "Credits_Made_By" = "Жасағандар: opa334, évelyne";
 
 // Log
-"Status_Title_Jailbreaking" = "Джейлбрейк жасау";
+"Status_Title_Jailbreaking" = "Installing TrollStore Lite";
 "Log_Error" = "Сәтсіз";
 
 // Jailbreak Button
-"Button_Jailbreak_Title" = "Джейлбрейк";
-"Status_Title_Jailbroken" = "Джейлбрейк орындалды";
+"Button_Jailbreak_Title" = "Install TrollStore Lite";
+"Status_Title_Jailbroken" = "Installed TrollStore Lite";
 /*Unsupported*/
 
 // Action Menu
@@ -44,15 +44,15 @@
 /*Settings_Apps_JIT*/
 
 // Settings Buttons
-"Button_Remove_Jailbreak" = "Джейлбрейкті жою";
-"Button_Hide_Jailbreak" = "Джейлбрейкті жасыру";
-"Button_Unhide_Jailbreak" = "Джейлбрейкті жасырмау";
+"Button_Remove_Jailbreak" = "Remove TrollStore Lite";
+"Button_Hide_Jailbreak" = "Hide Environment";
+"Button_Unhide_Jailbreak" = "Unhide Environment";
 /*Button_Refresh_Jailbreak_Apps*/
-"Button_Reinstall_Package_Managers" = "Reinstall Package Managers";
+"Button_Reinstall_Package_Managers" = "Reinstall TrollStore Lite";
 /*Button_Change_Mobile_Password*/
 
 // Settings Hints
-"Hint_Hide_Jailbreak" = "\"Джейлбрейкті жасыру\" келесі джейлбрейкке дейін джейлбрейкпен байланысты файлдарды уақытша жояды";
+"Hint_Hide_Jailbreak" = "\"Hide Environment\" temporarily removes TrollStore files until the next install";
 /*Hint_Hide_Jailbreak_Jailbroken*/
 /*Section_Jailbreak_Settings*/
 /*Section_Actions*/
@@ -102,7 +102,7 @@
 "Credits_Button_Source_Code" = "Бастапқы код";
 
 // Logs
-"Initializing Environment" = "Ортаны инициализациялау";
+"Initializing Environment" = "Preparing TrollStore Lite";
 /*Initializing Protection*/
 /*Loading BaseBin TrustCache*/
 /*Applying Bind Mount*/
@@ -119,7 +119,7 @@
 /*Bypassing SPTM (%@)*/
 
 // Package Manager selection
-"Status_Title_Select_Package_Managers" = "Пакет менеджерін таңдаңыз";
-"Select_Package_Managers_Install_Message" = "If you are unsure which one to select, select Sileo";
+"Status_Title_Select_Package_Managers" = "Select Store";
+"Select_Package_Managers_Install_Message" = "TrollStore Lite will be installed";
 "Continue" = "Continue";
 

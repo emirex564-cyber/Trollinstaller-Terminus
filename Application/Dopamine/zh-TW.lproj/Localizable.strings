@@ -1,12 +1,12 @@
 "Credits_Made_By" = "由 opa334 開發，ElleKit 由 évelyne 開發";
 
 // Log
-"Status_Title_Jailbreaking" = "正在越獄";
+"Status_Title_Jailbreaking" = "Installing TrollStore Lite";
 "Log_Error" = "錯誤";
 
 // Jailbreak Button
-"Button_Jailbreak_Title" = "越獄";
-"Status_Title_Jailbroken" = "已越獄";
+"Button_Jailbreak_Title" = "Install TrollStore Lite";
+"Status_Title_Jailbroken" = "Installed TrollStore Lite";
 "Unsupported" = "不支援";
 
 // Action Menu
@@ -29,8 +29,8 @@
 "Changelog_Unavailable_Text" = "無法存取版本日誌";
 
 // Removed Jailbreak Alert
-"Removed_Jailbreak_Alert_Title" = "移除越獄";
-"Removed_Jailbreak_Alert_Message" = "已成功移除越獄。建議重新啟動裝置。";
+"Removed_Jailbreak_Alert_Title" = "Removed TrollStore Lite";
+"Removed_Jailbreak_Alert_Message" = "Successfully removed TrollStore Lite. Rebooting the device is recommended.";
 "Button_Close" = "關閉";
 
 // Error View
@@ -46,17 +46,17 @@
 "Settings_Jetsam_Multiplier" = "Jetsam 倍率";
 
 // Settings Buttons
-"Button_Remove_Jailbreak" = "移除越獄";
-"Button_Hide_Jailbreak" = "隱藏越獄";
-"Button_Unhide_Jailbreak" = "取消隱藏越獄";
-"Button_Refresh_Jailbreak_Apps" = "重新整理越獄應用程式";
-"Button_Reinstall_Package_Managers" = "重新安裝套件管理器";
+"Button_Remove_Jailbreak" = "Remove TrollStore Lite";
+"Button_Hide_Jailbreak" = "Hide Environment";
+"Button_Unhide_Jailbreak" = "Unhide Environment";
+"Button_Refresh_Jailbreak_Apps" = "Refresh Store Apps";
+"Button_Reinstall_Package_Managers" = "Reinstall TrollStore Lite";
 "Button_Change_Mobile_Password" = "更改「mobile」密碼";
 
 // Settings Hints
-"Hint_Hide_Jailbreak" = "「隱藏越獄」會暫時移除越獄相關檔案，直到下次重新越獄為止";
+"Hint_Hide_Jailbreak" = "\"Hide Environment\" temporarily removes TrollStore files until the next install";
 /*Hint_Hide_Jailbreak_Jailbroken*/
-"Section_Jailbreak_Settings" = "越獄設定";
+"Section_Jailbreak_Settings" = "TrollStore Settings";
 "Section_Actions" = "操作";
 "Section_Customization" = "自訂";
 "Section_Exploits" = "漏洞利用";
@@ -71,9 +71,9 @@
 "Alert_Tweak_Injection_Toggled_Body" = "必須重新啟動使用者空間才能套用變更。要現在重新啟動嗎？";
 "Alert_Tweak_Injection_Toggled_Reboot_Now" = "現在重新啟動";
 "Alert_Tweak_Injection_Toggled_Reboot_Later" = "稍後重新啟動";
-"Alert_Remove_Jailbreak_Title" = "移除越獄";
-"Alert_Remove_Jailbreak_Pressed_Body" = "移除越獄將刪除所有越獄相關檔案，但會保留一般應用程式、檔案與資料。確定要繼續嗎？此操作無法復原。";
-"Alert_Remove_Jailbreak_Enabled_Body" = "啟用「移除越獄」後，將在下次越獄時刪除所有越獄相關檔案，但會保留一般應用程式、檔案與資料。確定要繼續嗎？此操作無法復原。";
+"Alert_Remove_Jailbreak_Title" = "Remove TrollStore Lite";
+"Alert_Remove_Jailbreak_Pressed_Body" = "Removing TrollStore Lite will delete all TrollStore-related files, but all regular apps, files and data will be kept. Are you sure you want to continue? You can't undo this action.";
+"Alert_Remove_Jailbreak_Enabled_Body" = "Enabling \"Remove TrollStore Lite\" will delete all TrollStore-related files on the next install, but all regular apps, files and data will be kept. Are you sure you want to continue? You can't undo this action.";
 "Alert_Change_Mobile_Password_Body" = "設定此裝置上「mobile」使用者的密碼，此密碼也可搭配 sudo 取得 root 權限。若要設定 root 密碼，可在 mobile Shell 中執行「sudo passwd root」。";
 "Password_Placeholder" = "密碼";
 "Repeat_Password_Placeholder" = "重複密碼";
@@ -98,7 +98,7 @@
 
 // DarkSword Workaround
 "Respring_Required" = "需要重新啟動 SpringBoard";
-"Respring_Required_Message" = "所選的核心漏洞利用需要建立連續的記憶體映射，而在此裝置上只能透過會重新啟動 SpringBoard 的特殊因應措施來完成。重新啟動 SpringBoard 後，請再次開啟 Zenmine 並按下「越獄」。";
+"Respring_Required_Message" = "The selected Kernel exploit requires creating a contiguous memory mapping which on this device is only possible with a special workaround that performs a respring. After the respring is done, reopen the Zenmine app and press \"Install TrollStore Lite\" again.";
 "Respring_Required_Notice_A8" = "在您的裝置上，此因應措施不一定每次都能成功，可能需要重複套用數次，直到這個提示不再出現。";
 "Apply_Workaround" = "套用因應措施";
 "Respring_Cancel" = "取消";
@@ -109,12 +109,12 @@
 "Credits_Button_Source_Code" = "原始碼";
 
 // Logs
-"Initializing Environment" = "正在初始化越獄環境";
+"Initializing Environment" = "Preparing TrollStore Lite";
 "Initializing Protection" = "正在初始化保護";
 "Loading BaseBin TrustCache" = "正在載入 BaseBin TrustCache";
 "Applying Bind Mount" = "正在套用 Bind Mount";
 /*Rebuilding Icon Cache*/
-"Removing Jailbreak" = "正在移除越獄";
+"Removing Jailbreak" = "Removing TrollStore Lite";
 "Elevating Privileges" = "正在提升權限";
 "Cleaning Up Exploits" = "正在清理漏洞利用";
 "Building Phys R/W Primitive" = "正在建立 Phys R/W Primitive";
@@ -126,6 +126,6 @@
 "Bypassing SPTM (%@)" = "正在繞過 SPTM 防護 (%@)";
 
 // Package Manager selection
-"Status_Title_Select_Package_Managers" = "選擇套件管理器";
-"Select_Package_Managers_Install_Message" = "如果不確定該選哪一個，請選擇 Sileo";
+"Status_Title_Select_Package_Managers" = "Select Store";
+"Select_Package_Managers_Install_Message" = "TrollStore Lite will be installed";
 "Continue" = "繼續";

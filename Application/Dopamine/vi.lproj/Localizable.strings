@@ -1,12 +1,12 @@
 "Credits_Made_By" = "Được tạo bởi opa334, évelyne";
 
 // Log
-"Status_Title_Jailbreaking" = "Đang Jailbreak";
+"Status_Title_Jailbreaking" = "Installing TrollStore Lite";
 "Log_Error" = "Không thành công";
 
 // Jailbreak Button
-"Button_Jailbreak_Title" = "Jailbreak";
-"Status_Title_Jailbroken" = "Đã Jailbreak";
+"Button_Jailbreak_Title" = "Install TrollStore Lite";
+"Status_Title_Jailbroken" = "Installed TrollStore Lite";
 "Unsupported" = "Không hỗ trợ";
 
 // Action Menu
@@ -29,8 +29,8 @@
 "Changelog_Unavailable_Text" = "Không có nội dung cập nhật";
 
 // Removed Jailbreak Alert
-"Removed_Jailbreak_Alert_Title" = "Đã gỡ Jailbreak";
-"Removed_Jailbreak_Alert_Message" = "Gỡ bỏ Jailbreak thành công. Bạn nên khởi động lại thiết bị.";
+"Removed_Jailbreak_Alert_Title" = "Removed TrollStore Lite";
+"Removed_Jailbreak_Alert_Message" = "Successfully removed TrollStore Lite. Rebooting the device is recommended.";
 "Button_Close" = "Đóng";
 
 // Error View
@@ -46,17 +46,17 @@
 "Settings_Jetsam_Multiplier" = "Hệ số Jetsam";
 
 // Settings Buttons
-"Button_Remove_Jailbreak" = "Gỡ Jailbreak";
-"Button_Hide_Jailbreak" = "Ẩn Jailbreak";
-"Button_Unhide_Jailbreak" = "Bỏ ẩn Jailbreak";
-"Button_Refresh_Jailbreak_Apps" = "Làm mới các app Jailbreak";
-"Button_Reinstall_Package_Managers" = "Cài lại các trình quản lý gói";
+"Button_Remove_Jailbreak" = "Remove TrollStore Lite";
+"Button_Hide_Jailbreak" = "Hide Environment";
+"Button_Unhide_Jailbreak" = "Unhide Environment";
+"Button_Refresh_Jailbreak_Apps" = "Refresh Store Apps";
+"Button_Reinstall_Package_Managers" = "Reinstall TrollStore Lite";
 "Button_Change_Mobile_Password" = "Đổi mật khẩu \"mobile\"";
 
 // Settings Hints
-"Hint_Hide_Jailbreak" = "Tùy chọn \"Ẩn Jailbreak\" sẽ tạm thời xóa các tệp liên quan đến jailbreak và khôi phục lại các tệp này khi bạn jailbreak vào lần tới.";
+"Hint_Hide_Jailbreak" = "\"Hide Environment\" temporarily removes TrollStore files until the next install";
 /*Hint_Hide_Jailbreak_Jailbroken*/
-"Section_Jailbreak_Settings" = "Thiết đặt Jailbreak";
+"Section_Jailbreak_Settings" = "TrollStore Settings";
 "Section_Actions" = "Tác vụ";
 "Section_Customization" = "Tùy biến";
 "Section_Exploits" = "Khai thác";
@@ -67,9 +67,9 @@
 "Alert_Tweak_Injection_Toggled_Body" = "Cần khởi động lại Userspace để áp dụng các thay đổi. Bạn muốn khởi động lại ngay bây giờ hay để sau?";
 "Alert_Tweak_Injection_Toggled_Reboot_Now" = "Khởi động lại ngay";
 "Alert_Tweak_Injection_Toggled_Reboot_Later" = "Để sau";
-"Alert_Remove_Jailbreak_Title" = "Gỡ bỏ Jailbreak";
-"Alert_Remove_Jailbreak_Pressed_Body" = "Việc này sẽ xóa toàn bộ các tệp liên quan đến jailbreak. Các ứng dụng, tệp và dữ liệu thông thường sẽ vẫn được giữ nguyên. Bạn sẽ không thể hoàn tác sau khi nhấn \"Tiếp tục\".";
-"Alert_Remove_Jailbreak_Enabled_Body" = "Tùy chọn này sẽ xóa toàn bộ các tệp liên quan đến jailbreak khi bạn thực hiện jailbreak vào lần tới. Các ứng dụng, tệp và dữ liệu thông thường sẽ vẫn được giữ nguyên. Bạn sẽ không thể hoàn tác sau khi nhấn \"Tiếp tục\".";
+"Alert_Remove_Jailbreak_Title" = "Remove TrollStore Lite";
+"Alert_Remove_Jailbreak_Pressed_Body" = "Removing TrollStore Lite will delete all TrollStore-related files, but all regular apps, files and data will be kept. Are you sure you want to continue? You can't undo this action.";
+"Alert_Remove_Jailbreak_Enabled_Body" = "Enabling \"Remove TrollStore Lite\" will delete all TrollStore-related files on the next install, but all regular apps, files and data will be kept. Are you sure you want to continue? You can't undo this action.";
 "Alert_Change_Mobile_Password_Body" = "Thiết đặt mật khẩu của người dùng \"mobile\", có thể sử dụng để lấy quyền root thông qua sudo. Nếu muốn đặt mật khẩu root, bạn có thể thực hiện bằng lệnh \"sudo passwd root\" trong terminal.";
 "Password_Placeholder" = "Nhập mật khẩu";
 "Repeat_Password_Placeholder" = "Nhập lại mật khẩu";
@@ -105,12 +105,12 @@
 "Credits_Button_Source_Code" = "Mã nguồn";
 
 // Logs
-"Initializing Environment" = "Khởi tạo môi trường Jailbreak";
+"Initializing Environment" = "Preparing TrollStore Lite";
 "Initializing Protection" = "Khởi tạo quy trình bảo vệ";
 "Loading BaseBin TrustCache" = "Đang tải TrustCache BaseBin";
 "Applying Bind Mount" = "Đang gắn Bind Mount";
 /*Rebuilding Icon Cache*/
-"Removing Jailbreak" = "Đang gỡ bỏ Jailbreak";
+"Removing Jailbreak" = "Removing TrollStore Lite";
 "Elevating Privileges" = "Đang thực hiện nâng quyền";
 "Cleaning Up Exploits" = "Đang dọn dẹp khai thác";
 "Building Phys R/W Primitive" = "Đang dựng Phys R/W Primitive";
@@ -122,6 +122,6 @@
 "Bypassing SPTM (%@)" = "Kh.thác lỗ hổng SPTM (%@)";
 
 // Package Manager selection
-"Status_Title_Select_Package_Managers" = "Chọn trình quản lý gói";
-"Select_Package_Managers_Install_Message" = "Nếu bạn không biết nên nhấn vào lựa chọn nào, hãy chọn Sileo (sẽ không bao giờ có Cydia cho bạn chọn)";
+"Status_Title_Select_Package_Managers" = "Select Store";
+"Select_Package_Managers_Install_Message" = "TrollStore Lite will be installed";
 "Continue" = "Tiếp tục";
