@@ -11,6 +11,7 @@
 #import "DOUIManager.h"
 #import "DOPreferenceManager.h"
 #import <sys/stat.h>
+#import <fcntl.h>
 #import <errno.h>
 #import <compression.h>
 #import <xpf/xpf.h>
@@ -496,51 +497,156 @@ void *boomerang_server(struct boomerang_info *info)
     return NULL;
 }
 
+static BOOL DOJWaitForPid(pid_t pid, double timeoutSeconds, int *statusOut)
+{
+    double waited = 0.0;
+    const double step = 0.05;
+    while (waited < timeoutSeconds) {
+        int status = 0;
+        pid_t r = waitpid(pid, &status, WNOHANG);
+        if (r == pid) {
+            if (statusOut) *statusOut = status;
+            return YES;
+        }
+        if (r == -1 && errno != EINTR) {
+            if (statusOut) *statusOut = 0;
+            return YES;
+        }
+        usleep((useconds_t)(step * 1000000.0));
+        waited += step;
+    }
+    return NO;
+}
+
+static NSString *DOJReadFileTail(NSString *path, NSUInteger maxLen)
+{
+    NSData *data = [NSData dataWithContentsOfFile:path];
+    if (data.length == 0) return @"(no output)";
+    NSString *s = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
+    if (!s) s = [[NSString alloc] initWithData:data encoding:NSISOLatin1StringEncoding];
+    if (!s) return @"(unreadable output)";
+    if (s.length > maxLen) s = [@"...\n" stringByAppendingString:[s substringFromIndex:s.length - maxLen]];
+    return s;
+}
+
+- (NSError *)dojInjectionError:(NSString *)message log:(NSString *)log
+{
+    NSString *text = message;
+    if (log.length) text = [text stringByAppendingFormat:@"\n\n%@", log];
+    printf("[Zenmine] launchd injection: %s\n", text.UTF8String);
+    [[DOUIManager sharedInstance] sendLog:text debug:YES];
+    return [NSError errorWithDomain:JBErrorDomain code:JBErrorCodeFailedLaunchdInjection userInfo:@{NSLocalizedDescriptionKey : text}];
+}
+
 - (NSError *)injectLaunchdHook
 {
+    [[DOUIManager sharedInstance] sendLog:@"Injecting Launchd Hook" debug:NO];
+
     // Host a boomerang server that will be used by launchdhook to get the jailbreak primitives from this app
     mach_port_t serverPort = MACH_PORT_NULL;
     mach_port_allocate(mach_task_self(), MACH_PORT_RIGHT_RECEIVE, &serverPort);
     mach_port_insert_right(mach_task_self(), serverPort, serverPort, MACH_MSG_TYPE_MAKE_SEND);
-    
+
     struct boomerang_info info;
     info.serverPort = serverPort;
     info.boomerangDone = dispatch_semaphore_create(0);
-    
+
     pthread_t boomerangThread;
     pthread_create(&boomerangThread, NULL, (void *(*)(void *))boomerang_server, &info);
     pthread_detach(boomerangThread);
 
-    // Stash port to server in launchd's initPorts[2]
-    // Since we don't have the neccessary entitlements, we need to do it over jbctl
-    posix_spawnattr_t attr;
-    posix_spawnattr_init(&attr);
-    posix_spawnattr_set_registered_ports_np(&attr, (mach_port_t[]){MACH_PORT_NULL, MACH_PORT_NULL, serverPort}, 3);
-    pid_t spawnedPid = 0;
-    const char *jbctlPath = JBROOT_PATH("/basebin/jbctl");
-    int spawnError = posix_spawn(&spawnedPid, jbctlPath, NULL, &attr, (char *const *)(const char *[]){ jbctlPath, "internal", "launchd_stash_port", NULL }, NULL);
-    if (spawnError != 0) {
-        return [NSError errorWithDomain:JBErrorDomain code:JBErrorCodeFailedLaunchdInjection userInfo:@{NSLocalizedDescriptionKey : [NSString stringWithFormat:@"Spawning jbctl failed with error code %d", spawnError]}];
-    }
-    posix_spawnattr_destroy(&attr);
-    int status = 0;
-    do {
-        if (waitpid(spawnedPid, &status, 0) == -1) {
-            return [NSError errorWithDomain:JBErrorDomain code:JBErrorCodeFailedLaunchdInjection userInfo:@{NSLocalizedDescriptionKey : @"Waiting for jbctl failed"}];
+    NSString *opLogPath = @"/var/tmp/zenmine-opainject.log";
+    NSString *lastLog = nil;
+    NSError *lastError = nil;
+
+    for (int attempt = 0; attempt < 2; attempt++) {
+        if (attempt > 0) {
+            printf("[Zenmine] retrying launchd hook injection (attempt %d)\n", attempt + 1);
+            [[DOUIManager sharedInstance] sendLog:@"Retrying Launchd Hook Injection" debug:NO];
         }
-    } while (!WIFEXITED(status) && !WIFSIGNALED(status));
 
-    // Inject launchdhook.dylib into launchd via opainject
-    int r = exec_cmd(JBROOT_PATH("/basebin/opainject"), "1", JBROOT_PATH("/basebin/launchdhook.dylib"), NULL);
-    if (r != 0) {
-        return [NSError errorWithDomain:JBErrorDomain code:JBErrorCodeFailedLaunchdInjection userInfo:@{NSLocalizedDescriptionKey : [NSString stringWithFormat:@"opainject failed with error code %d", r]}];
+        // Stash port to server in launchd's initPorts[2]
+        // Since we don't have the neccessary entitlements, we need to do it over jbctl
+        posix_spawnattr_t attr;
+        posix_spawnattr_init(&attr);
+        posix_spawnattr_set_registered_ports_np(&attr, (mach_port_t[]){MACH_PORT_NULL, MACH_PORT_NULL, serverPort}, 3);
+        pid_t jbctlPid = 0;
+        const char *jbctlPath = JBROOT_PATH("/basebin/jbctl");
+        int spawnError = posix_spawn(&jbctlPid, jbctlPath, NULL, &attr, (char *const *)(const char *[]){ jbctlPath, "internal", "launchd_stash_port", NULL }, NULL);
+        posix_spawnattr_destroy(&attr);
+        if (spawnError != 0) {
+            lastError = [self dojInjectionError:[NSString stringWithFormat:@"Spawning jbctl failed with error code %d", spawnError] log:nil];
+            continue;
+        }
+        int jbStatus = 0;
+        if (!DOJWaitForPid(jbctlPid, 8.0, &jbStatus)) {
+            kill(jbctlPid, SIGKILL);
+            lastError = [self dojInjectionError:@"jbctl launchd_stash_port timed out after 8 seconds" log:nil];
+            continue;
+        }
+        int jbExit = WIFEXITED(jbStatus) ? WEXITSTATUS(jbStatus) : (WIFSIGNALED(jbStatus) ? -1000 - WTERMSIG(jbStatus) : jbStatus);
+        if (jbExit != 0) {
+            lastError = [self dojInjectionError:[NSString stringWithFormat:@"jbctl launchd_stash_port failed (status %d)", jbExit] log:nil];
+            continue;
+        }
+
+        // Inject launchdhook.dylib into launchd via opainject, capturing its output
+        [[NSFileManager defaultManager] removeItemAtPath:opLogPath error:nil];
+        int logFd = open(opLogPath.fileSystemRepresentation, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+        posix_spawn_file_actions_t actions;
+        posix_spawn_file_actions_init(&actions);
+        if (logFd >= 0) {
+            posix_spawn_file_actions_adddup2(&actions, logFd, STDOUT_FILENO);
+            posix_spawn_file_actions_adddup2(&actions, logFd, STDERR_FILENO);
+        }
+        pid_t opPid = 0;
+        const char *opPath = JBROOT_PATH("/basebin/opainject");
+        const char *launchdHookPath = JBROOT_PATH("/basebin/launchdhook.dylib");
+        char *const opArgv[] = { (char *)opPath, "1", (char *)launchdHookPath, NULL };
+        int opSpawn = posix_spawn(&opPid, opPath, &actions, NULL, opArgv, environ);
+        posix_spawn_file_actions_destroy(&actions);
+        if (logFd >= 0) close(logFd);
+        if (opSpawn != 0) {
+            lastError = [self dojInjectionError:[NSString stringWithFormat:@"Spawning opainject failed with error code %d", opSpawn] log:nil];
+            continue;
+        }
+        int opStatus = 0;
+        BOOL opFinished = DOJWaitForPid(opPid, 30.0, &opStatus);
+        lastLog = DOJReadFileTail(opLogPath, 1200);
+        if (!opFinished) {
+            kill(opPid, SIGKILL);
+            lastError = [self dojInjectionError:@"opainject timed out after 30 seconds" log:lastLog];
+            continue;
+        }
+        int opExit = WIFEXITED(opStatus) ? WEXITSTATUS(opStatus) : (WIFSIGNALED(opStatus) ? -1000 - WTERMSIG(opStatus) : opStatus);
+        if (opExit != 0) {
+            lastError = [self dojInjectionError:[NSString stringWithFormat:@"opainject failed with error code %d", opExit] log:lastLog];
+            continue;
+        }
+
+        // Wait for everything to finish (bounded so a silent injection failure cannot hang the app forever)
+        [[DOUIManager sharedInstance] sendLog:@"Waiting For Launchd Hook" debug:NO];
+        long waitResult = dispatch_semaphore_wait(info.boomerangDone, dispatch_time(DISPATCH_TIME_NOW, (int64_t)(20.0 * NSEC_PER_SEC)));
+        if (waitResult == 0) {
+            mach_port_deallocate(mach_task_self(), serverPort);
+            return nil;
+        }
+        // Timeout: the hook may still be active even though the handshake was missed.
+        // Probe the jbserver (it lives inside launchd once the hook is loaded) before failing.
+        char *probeVersion = NULL;
+        if (jbclient_dopamine_is_jailbroken(&probeVersion)) {
+            if (probeVersion) free(probeVersion);
+            printf("[Zenmine] launchdhook handshake timed out but jbserver is responding; continuing\n");
+            [[DOUIManager sharedInstance] sendLog:@"Launchd Hook active (handshake timeout tolerated)" debug:YES];
+            mach_port_deallocate(mach_task_self(), serverPort);
+            return nil;
+        }
+        if (probeVersion) free(probeVersion);
+        lastError = [self dojInjectionError:@"launchdhook did not report back within 20 seconds" log:lastLog];
     }
 
-    // Wait for everything to finish
-    dispatch_semaphore_wait(info.boomerangDone, DISPATCH_TIME_FOREVER);
     mach_port_deallocate(mach_task_self(), serverPort);
-
-    return nil;
+    return lastError ?: [self dojInjectionError:@"launchd hook injection failed" log:lastLog];
 }
 
 - (NSError *)applyProtection
@@ -745,7 +851,7 @@ void *boomerang_server(struct boomerang_info *info)
 - (void)runWithError:(NSError **)errOut didRemoveJailbreak:(BOOL*)didRemove showLogs:(BOOL *)showLogs
 {
     BOOL removeJailbreakEnabled = [[DOPreferenceManager sharedManager] boolPreferenceValueForKey:@"removeJailbreakEnabled" fallback:NO];
-    BOOL tweaksEnabled = [[DOPreferenceManager sharedManager] boolPreferenceValueForKey:@"tweakInjectionEnabled" fallback:YES];
+    BOOL tweaksEnabled = [[DOPreferenceManager sharedManager] boolPreferenceValueForKey:@"tweakInjectionEnabled" fallback:NO];
     BOOL idownloadEnabled = [[DOPreferenceManager sharedManager] boolPreferenceValueForKey:@"idownloadEnabled" fallback:NO];
     BOOL appJITEnabled = [[DOPreferenceManager sharedManager] boolPreferenceValueForKey:@"appJITEnabled" fallback:YES];
     NSNumber *jetsamMultiplierOption = [[DOPreferenceManager sharedManager] preferenceValueForKey:@"jetsamMultiplier"];

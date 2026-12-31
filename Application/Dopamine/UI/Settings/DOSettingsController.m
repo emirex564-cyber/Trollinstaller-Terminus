@@ -233,7 +233,7 @@
             PSSpecifier *tweakInjectionSpecifier = [PSSpecifier preferenceSpecifierNamed:DOLocalizedString(@"Settings_Tweak_Injection") target:self set:@selector(setTweakInjectionEnabled:specifier:) get:@selector(readTweakInjectionEnabled:) detail:nil cell:PSSwitchCell edit:nil];
             [tweakInjectionSpecifier setProperty:@YES forKey:@"enabled"];
             [tweakInjectionSpecifier setProperty:@"tweakInjectionEnabled" forKey:@"key"];
-            [tweakInjectionSpecifier setProperty:@YES forKey:@"default"];
+            [tweakInjectionSpecifier setProperty:@NO forKey:@"default"];
             [specifiers addObject:tweakInjectionSpecifier];
             
             if (!envManager.isJailbroken) {

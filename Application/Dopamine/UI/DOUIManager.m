@@ -217,7 +217,7 @@
 - (BOOL)enableTweaks
 {
     NSNumber *tweaks = [_preferenceManager preferenceValueForKey:@"tweakInjectionEnabled"];
-    return tweaks == nil ? YES : [tweaks boolValue];
+    return tweaks == nil ? NO : [tweaks boolValue];
 }
 
 - (void)sendLog:(NSString*)log debug:(BOOL)debug update:(BOOL)update
