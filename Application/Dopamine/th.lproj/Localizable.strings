@@ -5,7 +5,7 @@
 "Log_Error" = "Error";
 
 // Jailbreak Button
-"Button_Jailbreak_Title" = "Install TrollStore Lite";
+"Button_Jailbreak_Title" = "Install TrollStore";
 "Status_Title_Jailbroken" = "Installed TrollStore Lite";
 "Unsupported" = "ไม่รองรับ";
 
@@ -76,9 +76,9 @@
 "Button_Continue" = "ดำเนินการต่อ";
 
 // Duplicate Apps Errors
-"Duplicate_Apps_Error_Dopamine_App" = "มีหลายแอปพลิเคชั่นที่มี identifier \"%@\" ในโฟลเดอร์แอปพลิเคชั่นของ Zenmine (\"%@\") ทำให้ไม่สามารถดำเนินการต่อได้";
-"Duplicate_Apps_Error_User_App" = "แอปพลิเคชั่นที่มี identifiers %@ อยู่ในโฟล์เดอร์แอปพลิเคชั่นของ Zenmine (\"%@\") และถูกติดตั้งแยกไว้ที่อื่นในระบบด้วย ทำให้ไม่สามารถดำเนินการต่อได้";
-"Duplicate_Apps_Error_Icon_Cache" = "แอปพลิเคชั่นที่มี identifiers \"%@\" อยู่ในโฟล์เดอร์แอปพลิเคชั่นของ Zenmine (\"%@\") แต่ถูก register ไว้ใน icon cache ด้วย path ที่แตกต่างกัน (\"%@\") ทำให้ไม่สามารถดำเนินการต่อได้";
+"Duplicate_Apps_Error_Dopamine_App" = "มีหลายแอปพลิเคชั่นที่มี identifier \"%@\" ในโฟลเดอร์แอปพลิเคชั่นของ Trollinstaller Terminus (\"%@\") ทำให้ไม่สามารถดำเนินการต่อได้";
+"Duplicate_Apps_Error_User_App" = "แอปพลิเคชั่นที่มี identifiers %@ อยู่ในโฟล์เดอร์แอปพลิเคชั่นของ Trollinstaller Terminus (\"%@\") และถูกติดตั้งแยกไว้ที่อื่นในระบบด้วย ทำให้ไม่สามารถดำเนินการต่อได้";
+"Duplicate_Apps_Error_Icon_Cache" = "แอปพลิเคชั่นที่มี identifiers \"%@\" อยู่ในโฟล์เดอร์แอปพลิเคชั่นของ Trollinstaller Terminus (\"%@\") แต่ถูก register ไว้ใน icon cache ด้วย path ที่แตกต่างกัน (\"%@\") ทำให้ไม่สามารถดำเนินการต่อได้";
 
 // Settings Lists
 "Theme" = "ธีม";

@@ -10,10 +10,11 @@
 // The entry point that still takes the same per-app dictionary is
 //   -registerContainerizedApplicationWithInfoDictionaries:operationUUID:
 //        requestContext:saveObserver:registrationError:
-// which wants an array of those dictionaries and returns an LSRecordPromise,
-// or nil with an error. lsd only serves it to clients holding
-// com.apple.private.coreservices.can-register-install-results, which uicache
-// does not have; the lsd half of this fix (lsd.x) answers that check for it.
+// which takes a flat array of registration dictionaries (entries nested under
+// _LSBundlePlugins are flattened out as siblings) and reports failure through
+// registrationError. lsd gates it behind
+// -[_LSDModifyClient clientIsEntitledForEmbeddedRegistrationOperations], which
+// the lsd half of this fix (lsd.x) forces to YES.
 
 static BOOL (*orig_registerApplicationDictionary)(id, SEL, NSDictionary *);
 
@@ -24,16 +25,59 @@ static BOOL new_registerApplicationDictionary(id self, SEL _cmd, NSDictionary *d
 		return orig_registerApplicationDictionary(self, _cmd, dictionary);
 	}
 
+	NSMutableDictionary *appDictionary = [dictionary mutableCopy];
+	NSMutableArray *infoDictionaries = [NSMutableArray arrayWithObject:appDictionary];
+	id plugins = dictionary[@"_LSBundlePlugins"];
+	if ([plugins isKindOfClass:[NSDictionary class]]) {
+		[appDictionary removeObjectForKey:@"_LSBundlePlugins"];
+		NSArray *pluginKeys = [[(NSDictionary *)plugins allKeys]
+			sortedArrayUsingSelector:@selector(compare:)];
+		for (NSString *pluginKey in pluginKeys) {
+			id plugin = ((NSDictionary *)plugins)[pluginKey];
+			if ([plugin isKindOfClass:[NSDictionary class]]) {
+				[infoDictionaries addObject:plugin];
+			}
+		}
+	}
+
+	id requestContext = nil;
+	Class contextClass = NSClassFromString(@"LSOperationRequestContext");
+	if (contextClass) {
+		id context = [[contextClass alloc] init];
+		if (context) {
+			@try {
+				[context setValue:@501 forKey:@"targetUserID"];
+				requestContext = context;
+			}
+			@catch (__unused NSException *exception) {
+				requestContext = nil;
+			}
+		}
+	}
+
+	Method containerizedMethod = class_getInstanceMethod(object_getClass(self), containerized);
+	char returnType[16] = {0};
+	if (containerizedMethod) {
+		method_getReturnType(containerizedMethod, returnType, sizeof(returnType));
+	}
+
 	NSError *error = nil;
-	id promise = nil;
 	@try {
-		promise = ((id (*)(id, SEL, NSArray *, NSUUID *, id, id, NSError **))objc_msgSend)(self, containerized, @[dictionary], [NSUUID UUID], nil, nil, &error);
+		if (returnType[0] == '@') {
+			(void)((id (*)(id, SEL, NSArray *, NSUUID *, id, id, NSError **))objc_msgSend)(
+				self, containerized, infoDictionaries, [NSUUID UUID],
+				requestContext, nil, &error);
+		} else {
+			((void (*)(id, SEL, NSArray *, NSUUID *, id, id, NSError **))objc_msgSend)(
+				self, containerized, infoDictionaries, [NSUUID UUID],
+				requestContext, nil, &error);
+		}
 	}
 	@catch (NSException *exception) {
 		NSLog(@"[rootlesshooks] registration of %@ threw %@: %@", dictionary[@"Path"], exception.name, exception.reason);
 		return NO;
 	}
-	if (!promise) {
+	if (error) {
 		NSLog(@"[rootlesshooks] registration of %@ failed: %@", dictionary[@"Path"], error);
 		return NO;
 	}

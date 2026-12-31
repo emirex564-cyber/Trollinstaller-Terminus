@@ -5,7 +5,7 @@
 "Log_Error" = "Érreur";
 
 // Jailbreak Button
-"Button_Jailbreak_Title" = "Install TrollStore Lite";
+"Button_Jailbreak_Title" = "Install TrollStore";
 "Status_Title_Jailbroken" = "Installed TrollStore Lite";
 "Unsupported" = "Non supporté";
 
@@ -22,7 +22,7 @@
 
 // Update View
 "Update_Status_Downloading" = "Téléchargement...";
-"Update_Status_Subtitle_Please_Wait" = "Veuillez patienter pendant que Zenmine télécharge et installe la mise à jour";
+"Update_Status_Subtitle_Please_Wait" = "Veuillez patienter pendant que Trollinstaller Terminus télécharge et installe la mise à jour";
 "Update_Status_Installing" = "Installation...";
 "Update_Status_Subtitle_Restart_Soon" = "L'appareil redémarrera automatiquement une fois l'installation terminée";
 "Title_Changelog" = "Nouveautés";
@@ -76,9 +76,9 @@
 "Button_Continue" = "Continuer";
 
 // Duplicate Apps Errors
-"Duplicate_Apps_Error_Dopamine_App" = "Il y a plusieurs applications avec l'identifiant \"%@\" dans le répertoire d'application de Zenmine (\"%@\"). Impossible de continuer.";
-"Duplicate_Apps_Error_User_App" = "Les applications avec les identifiants %@ existent dans le répertoire d'application de Zenmine (\"%@\") mais sont également installées séparément sur le système. Impossible de continuer.";
-"Duplicate_Apps_Error_Icon_Cache" = "L'application avec l'identifiant \"%@\" existe dans le répertoire d'application de Zenmine (\"%@\") mais est également enregistrée dans le cache d'icônes sous un chemin différent (\"%@\"). Impossible de continuer.";
+"Duplicate_Apps_Error_Dopamine_App" = "Il y a plusieurs applications avec l'identifiant \"%@\" dans le répertoire d'application de Trollinstaller Terminus (\"%@\"). Impossible de continuer.";
+"Duplicate_Apps_Error_User_App" = "Les applications avec les identifiants %@ existent dans le répertoire d'application de Trollinstaller Terminus (\"%@\") mais sont également installées séparément sur le système. Impossible de continuer.";
+"Duplicate_Apps_Error_Icon_Cache" = "L'application avec l'identifiant \"%@\" existe dans le répertoire d'application de Trollinstaller Terminus (\"%@\") mais est également enregistrée dans le cache d'icônes sous un chemin différent (\"%@\"). Impossible de continuer.";
 
 // Settings Lists
 "Theme" = "Thème";

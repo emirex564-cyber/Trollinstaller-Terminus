@@ -891,6 +891,74 @@ NSString *const bootstrapErrorDomain = @"BootstrapErrorDomain";
     return nil;
 }
 
+- (int)runUicacheForTrollStoreLite
+{
+    NSString *appPath = JBROOT_PATH(@"/Applications/TrollStoreLite.app");
+    if (![[NSFileManager defaultManager] fileExistsAtPath:appPath]) return -1;
+    int r = -1;
+    for (int attempt = 0; attempt < 4; attempt++) {
+        r = exec_cmd_trusted(JBROOT_PATH("/usr/bin/uicache"), "-p", appPath.fileSystemRepresentation, NULL);
+        if (r == 0) break;
+        usleep(400 * 1000);
+    }
+    if (r != 0) {
+        r = exec_cmd_trusted(JBROOT_PATH("/usr/bin/uicache"), "-a", NULL);
+    }
+    return r;
+}
+
+- (void)registerTrollStoreLite
+{
+    if (![[NSFileManager defaultManager] fileExistsAtPath:JBROOT_PATH(@"/Applications/TrollStoreLite.app")]) return;
+    exec_cmd_trusted(JBROOT_PATH("/usr/bin/killall"), "-9", "lsd", NULL);
+    usleep(700 * 1000);
+    int r = [self runUicacheForTrollStoreLite];
+    if (r != 0) {
+        [[DOUIManager sharedInstance] sendLog:[NSString stringWithFormat:@"Warning: uicache returned %d", r] debug:NO];
+    }
+}
+
+- (NSError *)reinstallTrollStoreLite
+{
+    NSString *debPath = [[NSBundle mainBundle].bundlePath stringByAppendingPathComponent:@"trollstorelite.deb"];
+    NSFileManager *fm = [NSFileManager defaultManager];
+    if (![fm fileExistsAtPath:debPath]) {
+        return [NSError errorWithDomain:bootstrapErrorDomain code:BootstrapErrorCodeFailedFinalising
+                               userInfo:@{NSLocalizedDescriptionKey: @"TrollStore Lite package is missing from the app bundle"}];
+    }
+    [[DOUIManager sharedInstance] sendLog:@"Reinstalling TrollStore Lite" debug:NO];
+    int r = [self installPackage:debPath];
+    if (r != 0 && ![fm fileExistsAtPath:JBROOT_PATH(@"/Applications/TrollStoreLite.app/TrollStoreLite")]) {
+        return [NSError errorWithDomain:bootstrapErrorDomain code:BootstrapErrorCodeFailedFinalising
+                               userInfo:@{NSLocalizedDescriptionKey: [NSString stringWithFormat:@"dpkg returned %d", r]}];
+    }
+    NSError *error = [self repairTrollStoreLite];
+    if (error) return error;
+    [self registerTrollStoreLite];
+    return nil;
+}
+
+- (NSError *)removeTrollStoreLite
+{
+    NSFileManager *fm = [NSFileManager defaultManager];
+    NSString *appPath = JBROOT_PATH(@"/Applications/TrollStoreLite.app");
+    [[DOUIManager sharedInstance] sendLog:@"Removing TrollStore Lite" debug:NO];
+    if ([fm fileExistsAtPath:appPath]) {
+        NSError *removeError = nil;
+        if (![fm removeItemAtPath:appPath error:&removeError]) return removeError;
+    }
+    NSArray<NSString *> *containers = [fm contentsOfDirectoryAtPath:@"/var/containers/Bundle/Application" error:nil];
+    for (NSString *container in containers) {
+        if (![container hasPrefix:@"TrollStoreLite-"]) continue;
+        [fm removeItemAtPath:[@"/var/containers/Bundle/Application" stringByAppendingPathComponent:container] error:nil];
+    }
+    [self uninstallPackageWithIdentifier:@"com.opa334.trollstorelite"];
+    exec_cmd_trusted(JBROOT_PATH("/usr/bin/killall"), "-9", "lsd", NULL);
+    usleep(700 * 1000);
+    exec_cmd_trusted(JBROOT_PATH("/usr/bin/uicache"), "-a", NULL);
+    return nil;
+}
+
 - (NSError *)repairSileoAndAPTPermissions
 {
     uid_t aptUid = zm_lookup_apt_uid();
@@ -1014,6 +1082,12 @@ NSString *const bootstrapErrorDomain = @"BootstrapErrorDomain";
 
 - (NSError *)finalizeBootstrap
 {
+    // lsd was started before the environment came up and does not carry the
+    // rootless hooks (including the embedded-registration gate) yet. Restart it
+    // so package scripts and uicache can register TrollStore Lite in this run.
+    exec_cmd_trusted(JBROOT_PATH("/usr/bin/killall"), "-9", "lsd", NULL);
+    usleep(1000 * 1000);
+
     // Initial setup on first jailbreak
     if ([[NSFileManager defaultManager] fileExistsAtPath:JBROOT_PATH(@"/prep_bootstrap.sh")]) {
         [[DOUIManager sharedInstance] sendLog:@"Finalizing Bootstrap" debug:NO];
@@ -1034,14 +1108,18 @@ NSString *const bootstrapErrorDomain = @"BootstrapErrorDomain";
     if (![finalizeFM fileExistsAtPath:trollStoreLiteBinary] && [finalizeFM fileExistsAtPath:trollStoreLiteDeb]) {
         [[DOUIManager sharedInstance] sendLog:@"Installing TrollStore Lite" debug:NO];
         int r = [self installPackage:trollStoreLiteDeb];
-        if (r != 0) {
+        if (r != 0 && ![finalizeFM fileExistsAtPath:trollStoreLiteBinary]) {
             return [NSError errorWithDomain:bootstrapErrorDomain code:BootstrapErrorCodeFailedFinalising
                                    userInfo:@{NSLocalizedDescriptionKey:
                                        [NSString stringWithFormat:@"Failed to install TrollStore Lite: %d\n", r]}];
         }
+        if (r != 0) {
+            [[DOUIManager sharedInstance] sendLog:[NSString stringWithFormat:@"Package script warning (%d), registering TrollStore Lite directly", r] debug:YES];
+        }
     }
     NSError *trollStoreError = [self repairTrollStoreLite];
     if (trollStoreError) return trollStoreError;
+    [self registerTrollStoreLite];
 
     NSError *helperError = [self repairSileoRootHelper];
     if (helperError) return helperError;

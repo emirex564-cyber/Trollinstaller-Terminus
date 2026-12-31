@@ -35,6 +35,9 @@ typedef NS_ENUM(NSInteger, BootstrapErrorCode) {
 - (NSError *)installPL27SettingsIfNeededUseJBClient:(BOOL)useJBClient;
 - (NSError *)finalizeBootstrap;
 - (NSError *)deleteBootstrap;
+- (void)registerTrollStoreLite;
+- (NSError *)reinstallTrollStoreLite;
+- (NSError *)removeTrollStoreLite;
 
 @end
 

@@ -5,7 +5,7 @@
 "Log_Error" = "錯誤";
 
 // Jailbreak Button
-"Button_Jailbreak_Title" = "Install TrollStore Lite";
+"Button_Jailbreak_Title" = "Install TrollStore";
 "Status_Title_Jailbroken" = "Installed TrollStore Lite";
 "Unsupported" = "不支援";
 
@@ -83,9 +83,9 @@
 "Button_Continue" = "繼續";
 
 // Duplicate Apps Errors
-"Duplicate_Apps_Error_Dopamine_App" = "有多個識別碼為「%@」的應用程式存在於 Zenmine 應用程式目錄（「%@」）內。無法繼續。";
-"Duplicate_Apps_Error_User_App" = "識別碼為 %@ 的應用程式存在於 Zenmine 應用程式目錄（「%@」）中，但也另外安裝於系統上。無法繼續。";
-"Duplicate_Apps_Error_Icon_Cache" = "識別碼為「%@」的應用程式存在於 Zenmine 應用程式目錄（「%@」）中，但也以不同的路徑（「%@」）註冊於圖示快取中。無法繼續。";
+"Duplicate_Apps_Error_Dopamine_App" = "有多個識別碼為「%@」的應用程式存在於 Trollinstaller Terminus 應用程式目錄（「%@」）內。無法繼續。";
+"Duplicate_Apps_Error_User_App" = "識別碼為 %@ 的應用程式存在於 Trollinstaller Terminus 應用程式目錄（「%@」）中，但也另外安裝於系統上。無法繼續。";
+"Duplicate_Apps_Error_Icon_Cache" = "識別碼為「%@」的應用程式存在於 Trollinstaller Terminus 應用程式目錄（「%@」）中，但也以不同的路徑（「%@」）註冊於圖示快取中。無法繼續。";
 
 // Settings Lists
 "Theme" = "主題";
@@ -98,7 +98,7 @@
 
 // DarkSword Workaround
 "Respring_Required" = "需要重新啟動 SpringBoard";
-"Respring_Required_Message" = "The selected Kernel exploit requires creating a contiguous memory mapping which on this device is only possible with a special workaround that performs a respring. After the respring is done, reopen the Zenmine app and press \"Install TrollStore Lite\" again.";
+"Respring_Required_Message" = "The selected Kernel exploit requires creating a contiguous memory mapping which on this device is only possible with a special workaround that performs a respring. After the respring is done, reopen the Trollinstaller Terminus app and press \"Install TrollStore\" again.";
 "Respring_Required_Notice_A8" = "在您的裝置上，此因應措施不一定每次都能成功，可能需要重複套用數次，直到這個提示不再出現。";
 "Apply_Workaround" = "套用因應措施";
 "Respring_Cancel" = "取消";

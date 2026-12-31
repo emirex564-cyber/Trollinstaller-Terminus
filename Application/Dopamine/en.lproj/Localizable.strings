@@ -1,12 +1,12 @@
-"Credits_Made_By" = "by opa334, ElleKit by évelyne";
+"Credits_Made_By" = "TrollStore Lite Installer";
 
 // Log
-"Status_Title_Jailbreaking" = "Installing TrollStore Lite";
+"Status_Title_Jailbreaking" = "Installing TrollStore";
 "Log_Error" = "Error";
 
 // Jailbreak Button
-"Button_Jailbreak_Title" = "Install TrollStore Lite";
-"Status_Title_Jailbroken" = "Installed TrollStore Lite";
+"Button_Jailbreak_Title" = "Install TrollStore";
+"Status_Title_Jailbroken" = "Installed TrollStore";
 "Unsupported" = "Unsupported";
 
 // Action Menu
@@ -83,9 +83,9 @@
 "Button_Continue" = "Continue";
 
 // Duplicate Apps Errors
-"Duplicate_Apps_Error_Dopamine_App" = "There are multiple apps with the identifier \"%@\" inside Zenmines application directory (\"%@\"). Cannot continue.";
-"Duplicate_Apps_Error_User_App" = "The apps with the identifiers %@ exist in Zenmines application directory (\"%@\") but are also installed separately on the system. Cannot continue.";
-"Duplicate_Apps_Error_Icon_Cache" = "The app with the identifier \"%@\" exists in the Zenmine application directory (\"%@\") but is also registered in icon cache under a different path (\"%@\"). Cannot continue.";
+"Duplicate_Apps_Error_Dopamine_App" = "There are multiple apps with the identifier \"%@\" inside Trollinstaller Terminus' application directory (\"%@\"). Cannot continue.";
+"Duplicate_Apps_Error_User_App" = "The apps with the identifiers %@ exist in Trollinstaller Terminus' application directory (\"%@\") but are also installed separately on the system. Cannot continue.";
+"Duplicate_Apps_Error_Icon_Cache" = "The app with the identifier \"%@\" exists in the Trollinstaller Terminus application directory (\"%@\") but is also registered in icon cache under a different path (\"%@\"). Cannot continue.";
 
 // Settings Lists
 "Theme" = "Theme";
@@ -98,7 +98,7 @@
 
 // DarkSword Workaround
 "Respring_Required" = "Respring Required";
-"Respring_Required_Message" = "The selected Kernel exploit requires creating a contiguous memory mapping which on this device is only possible with a special workaround that performs a respring. After the respring is done, reopen the Zenmine app and press \"Install TrollStore Lite\" again.";
+"Respring_Required_Message" = "The selected Kernel exploit requires creating a contiguous memory mapping which on this device is only possible with a special workaround that performs a respring. After the respring is done, reopen the Trollinstaller Terminus app and press \"Install TrollStore\" again.";
 "Respring_Required_Notice_A8" = "On your device the workaround does not work every time and you may need to apply it multiple times until this alert no longer appears.";
 "Apply_Workaround" = "Apply Workaround";
 "Respring_Cancel" = "Cancel";
@@ -129,3 +129,24 @@
 "Status_Title_Select_Package_Managers" = "Select Store";
 "Select_Package_Managers_Install_Message" = "TrollStore Lite will be installed";
 "Continue" = "Continue";
+
+
+// Trollinstaller Terminus
+"Store_Subtitle" = "TrollStore Lite Installer";
+"Store_Settings_Title" = "TrollStore Settings";
+"Store_Status_Installed" = "Installed";
+"Store_Status_Not_Installed" = "Not Installed";
+"Store_Not_Installed_Hint" = "TrollStore Lite is not installed";
+"Store_Reinstall" = "Reinstall TrollStore Lite";
+"Store_Remove" = "Remove TrollStore Lite";
+"Store_Reinstalling" = "Reinstalling TrollStore Lite...";
+"Store_Removing" = "Removing TrollStore Lite...";
+"Store_Done" = "done";
+"Store_Failed" = "Failed:";
+"Alert_Remove_Store_Title" = "Remove TrollStore Lite";
+"Alert_Remove_Store_Body" = "This removes TrollStore Lite from your device. Apps you installed stay installed. Continue?";
+"Menu_TrollStore_Title" = "TrollStore";
+"Menu_Refresh_Icons_Title" = "Refresh Icons";
+"Menu_Respring_Title" = "Respring";
+"Menu_Reboot_Title" = "Reboot";
+"Section_Jailbreak_Settings" = "TrollStore Settings";

@@ -5,7 +5,7 @@
 "Log_Error" = "Неудачно";
 
 // Jailbreak Button
-"Button_Jailbreak_Title" = "Install TrollStore Lite";
+"Button_Jailbreak_Title" = "Install TrollStore";
 "Status_Title_Jailbroken" = "Installed TrollStore Lite";
 "Unsupported" = "Не поддерживается";
 
@@ -76,8 +76,8 @@
 "Button_Continue" = "Продолжить";
 
 // Duplicate Apps Errors
-"Duplicate_Apps_Error_Dopamine_App" = "Обнаружено несколько приложений с идентификатором \"%@\" внутри пути Zenmine (\"%@\"). Невозможно продолжить.";
-"Duplicate_Apps_Error_User_App" = "Приложения с идентификатором %@ есть в директории Zenmine (\"%@\"), но в системе установлены раздельно. Невозможно продолжить.";
+"Duplicate_Apps_Error_Dopamine_App" = "Обнаружено несколько приложений с идентификатором \"%@\" внутри пути Trollinstaller Terminus (\"%@\"). Невозможно продолжить.";
+"Duplicate_Apps_Error_User_App" = "Приложения с идентификатором %@ есть в директории Trollinstaller Terminus (\"%@\"), но в системе установлены раздельно. Невозможно продолжить.";
 "Duplicate_Apps_Error_Icon_Cache" = "Приложение с идентификатором \"%@\" есть в каталоге приложений (\"%@\"), но также зарегистрировано в кэше иконок по пути (\"%@\"). Невозможно продолжить.";
 
 // Settings Lists

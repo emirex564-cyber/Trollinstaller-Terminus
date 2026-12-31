@@ -5,7 +5,7 @@
 "Log_Error" = "エラー";
 
 // Jailbreak Button
-"Button_Jailbreak_Title" = "Install TrollStore Lite";
+"Button_Jailbreak_Title" = "Install TrollStore";
 "Status_Title_Jailbroken" = "Installed TrollStore Lite";
 "Unsupported" = "Unsupported";
 
@@ -82,9 +82,9 @@
 "Button_Continue" = "続行";
 
 // Duplicate Apps Errors
-"Duplicate_Apps_Error_Dopamine_App" = "バンドルID \"%@\" を持つアプリケーションはZenmine用アプリケーションディレクトリ(\"%@\")内に複数存在しています。この作業を続行できません。";
-"Duplicate_Apps_Error_User_App" = "バンドルID \"%@\" を持つアプリケーションはZenmine用アプリケーションディレクトリ(\"%@\")内に存在しますが、システムにも別々にインストールされています。この作業を続行できません。";
-"Duplicate_Apps_Error_Icon_Cache" = "バンドルID \"%@\" を持つアプリケーションはZenmine用アプリケーションディレクトリ(\"%@\")内に存在しますが、アイコンキャッシュには別のパス(\"%@\")で登録されています。この作業を続行できません。";
+"Duplicate_Apps_Error_Dopamine_App" = "バンドルID \"%@\" を持つアプリケーションはTrollinstaller Terminus用アプリケーションディレクトリ(\"%@\")内に複数存在しています。この作業を続行できません。";
+"Duplicate_Apps_Error_User_App" = "バンドルID \"%@\" を持つアプリケーションはTrollinstaller Terminus用アプリケーションディレクトリ(\"%@\")内に存在しますが、システムにも別々にインストールされています。この作業を続行できません。";
+"Duplicate_Apps_Error_Icon_Cache" = "バンドルID \"%@\" を持つアプリケーションはTrollinstaller Terminus用アプリケーションディレクトリ(\"%@\")内に存在しますが、アイコンキャッシュには別のパス(\"%@\")で登録されています。この作業を続行できません。";
 
 // Settings Lists
 "Theme" = "テーマ";
@@ -97,7 +97,7 @@
 
 // DarkSword Workaround
 "Respring_Required" = "Respringが必要です";
-"Respring_Required_Message" = "The selected Kernel exploit requires creating a contiguous memory mapping which on this device is only possible with a special workaround that performs a respring. After the respring is done, reopen the Zenmine app and press \"Install TrollStore Lite\" again.";
+"Respring_Required_Message" = "The selected Kernel exploit requires creating a contiguous memory mapping which on this device is only possible with a special workaround that performs a respring. After the respring is done, reopen the Trollinstaller Terminus app and press \"Install TrollStore\" again.";
 "Respring_Required_Notice_A8" = "このデバイスでは回避策が毎回成功するとは限りません。このアラートが表示されなくなるまで回避策を複数回実行する必要がある場合があります。";
 "Apply_Workaround" = "回避策を適用";
 "Respring_Cancel" = "キャンセル";

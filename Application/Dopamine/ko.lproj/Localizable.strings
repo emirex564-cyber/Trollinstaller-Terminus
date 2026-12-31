@@ -5,7 +5,7 @@
 "Log_Error" = "오류";
 
 // Jailbreak Button
-"Button_Jailbreak_Title" = "Install TrollStore Lite";
+"Button_Jailbreak_Title" = "Install TrollStore";
 "Status_Title_Jailbroken" = "Installed TrollStore Lite";
 "Unsupported" = "지원되지 않음";
 
@@ -83,9 +83,9 @@
 "Button_Continue" = "계속";
 
 // Duplicate Apps Errors
-"Duplicate_Apps_Error_Dopamine_App" = "식별자 \"%@\"를 가진 앱이 Zenmine 앱 디렉터리(\"%@\") 안에 여러 개 있습니다. 진행할 수 없습니다.";
-"Duplicate_Apps_Error_User_App" = "식별자 %@를 가진 앱이 Zenmine 앱 디렉터리(\"%@\")에 있지만, 시스템에도 별도로 설치되어 있습니다. 진행할 수 없습니다.";
-"Duplicate_Apps_Error_Icon_Cache" = "식별자 \"%@\"를 가진 앱이 Zenmine 앱 디렉터리(\"%@\")에 있지만, 아이콘 캐시에는 다른 경로(\"%@\")로 등록되어 있습니다. 진행할 수 없습니다.";
+"Duplicate_Apps_Error_Dopamine_App" = "식별자 \"%@\"를 가진 앱이 Trollinstaller Terminus 앱 디렉터리(\"%@\") 안에 여러 개 있습니다. 진행할 수 없습니다.";
+"Duplicate_Apps_Error_User_App" = "식별자 %@를 가진 앱이 Trollinstaller Terminus 앱 디렉터리(\"%@\")에 있지만, 시스템에도 별도로 설치되어 있습니다. 진행할 수 없습니다.";
+"Duplicate_Apps_Error_Icon_Cache" = "식별자 \"%@\"를 가진 앱이 Trollinstaller Terminus 앱 디렉터리(\"%@\")에 있지만, 아이콘 캐시에는 다른 경로(\"%@\")로 등록되어 있습니다. 진행할 수 없습니다.";
 
 // Settings Lists
 "Theme" = "테마";
@@ -98,7 +98,7 @@
 
 // DarkSword Workaround
 "Respring_Required" = "리스프링 필요";
-"Respring_Required_Message" = "The selected Kernel exploit requires creating a contiguous memory mapping which on this device is only possible with a special workaround that performs a respring. After the respring is done, reopen the Zenmine app and press \"Install TrollStore Lite\" again.";
+"Respring_Required_Message" = "The selected Kernel exploit requires creating a contiguous memory mapping which on this device is only possible with a special workaround that performs a respring. After the respring is done, reopen the Trollinstaller Terminus app and press \"Install TrollStore\" again.";
 "Respring_Required_Notice_A8" = "이 기기에서는 해결 방법이 매번 성공하지 않을 수 있습니다. 이 알림이 더 이상 표시되지 않을 때까지 여러 번 적용해야 할 수도 있습니다.";
 "Apply_Workaround" = "해결 방법 적용";
 "Respring_Cancel" = "취소";

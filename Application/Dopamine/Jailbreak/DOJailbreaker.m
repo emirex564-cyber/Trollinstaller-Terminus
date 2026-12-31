@@ -151,7 +151,7 @@ static NSDictionary *DOLoadBundledLocalProfile(void)
 - (NSError *)gatherSystemInformation
 {
     NSString *kernelPath = [[DOEnvironmentManager sharedManager] accessibleKernelPath];
-    if (!kernelPath) return [NSError errorWithDomain:JBErrorDomain code:JBErrorCodeFailedToFindKernel userInfo:@{NSLocalizedDescriptionKey:@"Failed to find kernelcache. Ensure your device is properly connected to the internet. If it still does not work, try installing Zenmine via TrollStore instead."}];
+    if (!kernelPath) return [NSError errorWithDomain:JBErrorDomain code:JBErrorCodeFailedToFindKernel userInfo:@{NSLocalizedDescriptionKey:@"Failed to find kernelcache. Ensure your device is properly connected to the internet. If it still does not work, try installing Trollinstaller Terminus via TrollStore instead."}];
     NSLog(@"Kernel at %@", kernelPath);
 
     NSDictionary *localProfile = DOLoadBundledLocalProfile();
@@ -533,7 +533,7 @@ static NSString *DOJReadFileTail(NSString *path, NSUInteger maxLen)
 {
     NSString *text = message;
     if (log.length) text = [text stringByAppendingFormat:@"\n\n%@", log];
-    printf("[Zenmine] launchd injection: %s\n", text.UTF8String);
+    printf("[Trollinstaller Terminus] launchd injection: %s\n", text.UTF8String);
     [[DOUIManager sharedInstance] sendLog:text debug:YES];
     return [NSError errorWithDomain:JBErrorDomain code:JBErrorCodeFailedLaunchdInjection userInfo:@{NSLocalizedDescriptionKey : text}];
 }
@@ -561,7 +561,7 @@ static NSString *DOJReadFileTail(NSString *path, NSUInteger maxLen)
 
     for (int attempt = 0; attempt < 2; attempt++) {
         if (attempt > 0) {
-            printf("[Zenmine] retrying launchd hook injection (attempt %d)\n", attempt + 1);
+            printf("[Trollinstaller Terminus] retrying launchd hook injection (attempt %d)\n", attempt + 1);
             [[DOUIManager sharedInstance] sendLog:@"Retrying Launchd Hook Injection" debug:NO];
         }
 
@@ -636,7 +636,7 @@ static NSString *DOJReadFileTail(NSString *path, NSUInteger maxLen)
         char *probeVersion = NULL;
         if (jbclient_dopamine_is_jailbroken(&probeVersion)) {
             if (probeVersion) free(probeVersion);
-            printf("[Zenmine] launchdhook handshake timed out but jbserver is responding; continuing\n");
+            printf("[Trollinstaller Terminus] launchdhook handshake timed out but jbserver is responding; continuing\n");
             [[DOUIManager sharedInstance] sendLog:@"Launchd Hook active (handshake timeout tolerated)" debug:YES];
             mach_port_deallocate(mach_task_self(), serverPort);
             return nil;

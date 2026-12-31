@@ -1,4 +1,6 @@
 #import <Foundation/Foundation.h>
+#import <objc/runtime.h>
+#import <mach-o/dyld.h>
 #import <libjailbreak/util.h>
 #import <libroot.h>
 #import <libproc.h>
@@ -7,6 +9,36 @@
 #import <bsm/libbsm.h>
 extern int proc_pidpath_audittoken(audit_token_t *audittoken, void *buffer, uint32_t buffersize);
 extern void xpc_connection_get_audit_token(xpc_connection_t connection, audit_token_t *token);
+
+// On iOS 27 every embedded registration path (registerApplicationDictionary:
+// and registerContainerizedApplicationWithInfoDictionaries:...) passes through
+// -[_LSDModifyClient performPostInstallationRegistration:...], which first
+// checks -[_LSDModifyClient clientIsEntitledForEmbeddedRegistrationOperations].
+// That check inspects the proxied XPC peer, so granting an entitlement to the
+// uicache process cannot satisfy it; force the predicate to YES in lsd instead.
+static BOOL lsd_allow_embedded_registration(id self, SEL _cmd)
+{
+	return YES;
+}
+
+static BOOL gEmbeddedRegistrationHooked = NO;
+
+static void lsd_install_embedded_registration_hook(void)
+{
+	if (gEmbeddedRegistrationHooked) return;
+	Class client = objc_getClass("_LSDModifyClient");
+	SEL selector = NSSelectorFromString(@"clientIsEntitledForEmbeddedRegistrationOperations");
+	Method method = client ? class_getInstanceMethod(client, selector) : NULL;
+	if (!method) return;
+	method_setImplementation(method, (IMP)lsd_allow_embedded_registration);
+	gEmbeddedRegistrationHooked = YES;
+	NSLog(@"[rootlesshooks] lsd embedded registration gate disabled");
+}
+
+static void lsd_image_added(const struct mach_header *mh, intptr_t slide)
+{
+	lsd_install_embedded_registration_hook();
+}
 
 %hookf(NSURL *, _LSGetInboxURLForBundleIdentifier, NSString *bundleIdentifier)
 {
@@ -74,6 +106,11 @@ static bool wants_install_results(CFStringRef entitlement)
 
 void lsdInit(void)
 {
+	lsd_install_embedded_registration_hook();
+	if (!gEmbeddedRegistrationHooked) {
+		_dyld_register_func_for_add_image(lsd_image_added);
+	}
+
 	MSImageRef coreServicesImage = MSGetImageByName("/System/Library/Frameworks/CoreServices.framework/CoreServices");
 	if (coreServicesImage) {
 		%init(_LSGetInboxURLForBundleIdentifier = MSFindSymbol(coreServicesImage, "__LSGetInboxURLForBundleIdentifier"),

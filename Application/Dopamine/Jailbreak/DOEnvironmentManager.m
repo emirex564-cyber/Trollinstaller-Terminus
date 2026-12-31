@@ -498,24 +498,8 @@ static void ZMAPTLogFileInfo(NSString *path, NSMutableString *log)
 
 - (NSString *)versionSupportString
 {
-    cpu_subtype_t cpuFamily = 0;
-    size_t cpuFamilySize = sizeof(cpuFamily);
-    sysctlbyname("hw.cpufamily", &cpuFamily, &cpuFamilySize, NULL, 0);
-    
-    if ([self isArm64e]) {
-        if (cpuFamily == CPUFAMILY_ARM_VORTEX_TEMPEST || cpuFamily == CPUFAMILY_ARM_LIGHTNING_THUNDER) {
-            return @"iOS 15.0 - 18.7.1, 26.0 - 26.0.1, 27.0 - 27.2.1 (A12/A13, PPL)";
-        }
-        else if (![self isSPTM]) {
-            return @"iOS 15.0 - 17.3.1 (PPL)";
-        }
-        else {
-            return @"iOS 17.0 - 17.3.1 (SPTM)";
-        }
-    }
-    else {
-        return @"iOS 15.0 - 18.7.1 (arm64)";
-    }
+    // Supported configuration for this build: iPhone 11 (iPhone12,1) on iOS 27.2.1
+    return @"iPhone 11 · iOS 27.2.1";
 }
 
 - (BOOL)isInstalledThroughTrollStore
@@ -1137,7 +1121,7 @@ static BOOL DOProfileU64(NSDictionary *dict, NSString *key, uint64_t *out)
     NSDictionary *chip = [chipName isKindOfClass:NSString.class] ? manifest[@"chips"][chipName] : nil;
     if (![chip isKindOfClass:NSDictionary.class]) {
         gDOProfileError = [NSString stringWithFormat:
-            @"unsupported device %@/%@ (no chip entry in ZenmineProfiles.json)", machine, buildString];
+            @"unsupported device %@/%@ (no entry for it in Trollinstaller Terminus profiles)", machine, buildString];
         return nil;
     }
     uint64_t manifestXnu = 0;
@@ -1259,9 +1243,13 @@ static BOOL DOProfileU64(NSDictionary *dict, NSString *key, uint64_t *out)
 
 - (NSString *)supportError
 {
+    struct utsname sysInfo;
+    if (uname(&sysInfo) == 0 && strcmp(sysInfo.machine, "iPhone12,1") != 0) {
+        return @"Unsupported device — only iPhone 11 (iOS 27.2.1) is supported";
+    }
     if ([[self systemVersion] compare:@"27.0" options:NSNumericSearch] != NSOrderedAscending) {
         if (![self hasBundledLocalProfile]) {
-            return [NSString stringWithFormat:@"No Zenmine profile for this device: %@",
+            return [NSString stringWithFormat:@"Trollinstaller Terminus profile missing for this device: %@",
                 gDOProfileError ?: @"offline profile missing/mismatched"];
         }
     }
@@ -1374,6 +1362,28 @@ static BOOL DOProfileU64(NSDictionary *dict, NSString *key, uint64_t *out)
     [self runAsRoot:^{
         [self runUnsandboxed:^{
             error = [self->_bootstrapper installPackageManagers];
+        }];
+    }];
+    return error;
+}
+
+- (NSError *)reinstallTrollStoreLite
+{
+    __block NSError *error = nil;
+    [self runAsRoot:^{
+        [self runUnsandboxed:^{
+            error = [self->_bootstrapper reinstallTrollStoreLite];
+        }];
+    }];
+    return error;
+}
+
+- (NSError *)removeTrollStoreLite
+{
+    __block NSError *error = nil;
+    [self runAsRoot:^{
+        [self runUnsandboxed:^{
+            error = [self->_bootstrapper removeTrollStoreLite];
         }];
     }];
     return error;
